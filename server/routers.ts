@@ -226,7 +226,7 @@ export const appRouter = router({
         enforceRateLimit(ctx.req, "assistant-chat", 20);
         try {
           const result = await invokeLLM({
-            model: "gpt-6-luna",
+            model: "gpt-6",
             reasoning: { effort: "low" },
             maxTokens: 700,
             messages: [
