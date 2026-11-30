@@ -2147,3 +2147,55 @@
 .admin-shell .admin-customer-row>strong,.admin-shell .admin-setting-row>strong{font-size:12px;color:#f1d8ff;white-space:nowrap}
 .admin-shell .admin-setting-row{justify-content:space-between}
 @media(max-width:760px){.admin-shell .admin-setting-row{align-items:flex-start;flex-direction:column}.admin-shell .admin-customer-row>strong{font-size:10px}}
+
+
+/* Exact reference palette override for Raseed owner dashboard */
+.admin-shell{--raseed-bg:#08021b;background:radial-gradient(ellipse at 50% 0%,#26064b 0%,transparent 38%),radial-gradient(ellipse at 100% 48%,#1c0636 0%,transparent 36%),#08021b!important;color:#f8edff!important}
+.admin-shell .admin-topbar.raseed-owner-topbar{background:linear-gradient(100deg,#0a031d,#100326 52%,#08021b)!important;border-bottom:1px solid #542080!important}
+.admin-shell .admin-brand.raseed-topbar-brand{color:#d77aff!important;text-shadow:0 0 18px #a62bff88!important}
+.admin-shell .raseed-topbar-brand .brand-mark{color:#e6a0ff!important;background:linear-gradient(145deg,#a31dff,#4e00b8)!important;border:1px solid #d56aff!important;box-shadow:0 0 14px #9c22ff99,0 0 30px #7100d866!important}
+.admin-shell .admin-topbar-date{background:#100523!important;border-color:#61299b!important;color:#f0dcff!important}
+.admin-shell .admin-owner-avatar{background:linear-gradient(145deg,#b51dff,#6500ce)!important;border-color:#d989ff!important;box-shadow:0 0 24px #9e20ff88!important}
+.admin-shell .admin-sidebar{background:linear-gradient(180deg,#0c031e,#100326)!important;border-left-color:#65249e!important}
+.admin-shell .admin-sidebar-nav>button.active{background:linear-gradient(100deg,#a817f4,#6500d4)!important;border-color:#d36bff!important;box-shadow:0 0 20px #a01cff55!important}
+.admin-shell .admin-heading.raseed-dashboard-heading h1{color:#fff1ff!important}
+.admin-shell .raseed-dashboard-heading h1 span{color:#d13cff!important}
+.admin-shell .raseed-dashboard-heading p{color:#d4bce9!important}
+.admin-shell .admin-heading-actions .primary-btn{background:linear-gradient(110deg,#a912f4,#6500d4)!important;border:1px solid #c65aff!important;color:#fff!important}
+.admin-shell .admin-heading-actions .secondary-btn{background:#16072f!important;border:1px solid #6827a2!important;color:#f3e5ff!important}
+.admin-shell .stats-grid .stat-card{border-radius:22px!important;box-shadow:0 12px 28px #0006,inset 0 1px #ffffff20!important;color:#fff!important}
+.admin-shell .stats-grid .stat-card:nth-child(1){background:linear-gradient(145deg,#75400d 0%,#3b1641 55%,#16072e 100%)!important;border:1px solid #d18a36!important}
+.admin-shell .stats-grid .stat-card:nth-child(2){background:linear-gradient(145deg,#4b087e 0%,#26064e 58%,#110426 100%)!important;border:1px solid #a52bea!important}
+.admin-shell .stats-grid .stat-card:nth-child(3){background:linear-gradient(145deg,#073c9a 0%,#17105b 58%,#10052b 100%)!important;border:1px solid #385ce1!important}
+.admin-shell .stats-grid .stat-card:nth-child(4){background:linear-gradient(145deg,#07554e 0%,#103b4a 55%,#16072f 100%)!important;border:1px solid #299f91!important}
+.admin-shell .stats-grid .stat-card:after{display:none!important}
+.admin-shell .stats-grid .stat-card:nth-child(1) .stat-icon{color:#ffd56d!important}
+.admin-shell .stats-grid .stat-card:nth-child(2) .stat-icon{color:#e6b2ff!important}
+.admin-shell .stats-grid .stat-card:nth-child(3) .stat-icon{color:#9dc7ff!important}
+.admin-shell .stats-grid .stat-card:nth-child(4) .stat-icon{color:#9fffe4!important}
+.admin-shell .stats-grid .stat-card>span{color:#f1e3ff!important}
+.admin-shell .stats-grid .stat-card>strong,.admin-shell .stats-grid .stat-card>strong small{color:#fff!important}
+.admin-shell .stats-grid .stat-card>em{color:#20e58a!important}
+.admin-shell .admin-quick-actions,.admin-shell .admin-dashboard-grid .panel,.admin-shell .admin-customers-panel,.admin-shell .admin-settings-panel{background:linear-gradient(145deg,#16062f,#0d0322)!important;border:1px solid #64239f!important;box-shadow:0 12px 30px #0006,inset 0 1px #ffffff0d!important}
+.admin-shell .admin-quick-heading h2,.admin-shell .admin-sales-heading h2,.admin-shell .admin-dashboard-grid .panel h2{color:#f5e6ff!important}
+.admin-shell .admin-dashboard-grid .panel-head span,.admin-shell .admin-quick-heading>span{color:#cdb4e3!important}
+.admin-shell .admin-quick-grid>button{border:1px solid #7628b5!important;box-shadow:inset 0 1px #ffffff1c,0 8px 20px #0004!important;color:#fff!important}
+.admin-shell .admin-quick-grid>button:nth-child(1){background:linear-gradient(145deg,#5700a9,#1a073c)!important;border-color:#9c37e6!important}
+.admin-shell .admin-quick-grid>button:nth-child(2){background:linear-gradient(145deg,#073d9e,#13083d)!important;border-color:#315ee0!important}
+.admin-shell .admin-quick-grid>button:nth-child(3){background:linear-gradient(145deg,#4a087e,#17052f)!important;border-color:#8f2ad0!important}
+.admin-shell .admin-quick-grid>button:nth-child(4){background:linear-gradient(145deg,#075052,#12072f)!important;border-color:#278e9a!important}
+.admin-shell .admin-quick-grid>button:nth-child(5){background:linear-gradient(145deg,#073c91,#140735)!important;border-color:#315cce!important}
+.admin-shell .admin-quick-grid>button:nth-child(6){background:linear-gradient(145deg,#5700a9,#1a073c)!important;border-color:#9c37e6!important}
+.admin-shell .admin-quick-icon{background:#ffffff12!important;border-color:#ffffff2b!important;color:#f5dfff!important}
+.admin-shell .admin-quick-grid>button:nth-child(1) .admin-quick-icon{color:#ffe16b!important}
+.admin-shell .admin-quick-grid>button b{color:#fff!important}
+.admin-shell .admin-quick-grid>button small{color:#e0c9f1!important}
+.admin-shell .admin-sales-periods button{background:#17072f!important;border-color:#54227e!important;color:#ead7fa!important}
+.admin-shell .admin-sales-periods button.active{background:linear-gradient(120deg,#a70df1,#6900d6)!important;border-color:#d15cff!important;color:#fff!important}
+.admin-shell .admin-chart-y,.admin-shell .admin-line-chart-labels{color:#d5bce9!important}
+.admin-shell .admin-system-row,.admin-shell .admin-customer-row,.admin-shell .admin-setting-row{border-color:#ffffff1b!important}
+.admin-shell .admin-system-row b,.admin-shell .admin-recent-order>span b,.admin-shell .admin-customer-row b,.admin-shell .admin-setting-row b{color:#fff!important}
+.admin-shell .admin-system-row small,.admin-shell .admin-recent-order>span small,.admin-shell .admin-customer-row small,.admin-shell .admin-setting-row small{color:#cfb8e4!important}
+.admin-shell .admin-customer-avatar{background:linear-gradient(145deg,#8e12df,#4d078d)!important;color:#fff!important}
+.admin-shell .admin-customer-row>strong,.admin-shell .admin-setting-row>strong{color:#f0d9ff!important}
+@media(max-width:760px){.admin-shell .admin-sidebar{background:linear-gradient(145deg,#12042a,#0b021c)!important;border-color:#65249e!important}}
