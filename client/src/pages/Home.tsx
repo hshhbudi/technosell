@@ -12,6 +12,7 @@ import {
   Bell,
   UserRound,
   Wifi,
+  Wallet,
   Home as HomeIcon,
   Menu,
   MessageCircle,
@@ -599,7 +600,7 @@ export default function Home() {
       <header className="legacy-header">
         <Link href="/" className="legacy-logo">
           <img className="raseed-logo-image" src="/icons/raseed-logo.svg" alt="رصيد" />
-          <span><b>رصيد</b><small>سوق الشحن الرقمي</small></span>
+          <span className="raseed-wordmark"><b><i>R</i><i>a</i><i>s</i><i>e</i><i>e</i><i>d</i></b><small>متجرك الرقمي الأول</small></span>
         </Link>
 
         <nav className={menuOpen ? "open" : ""}>
@@ -608,35 +609,11 @@ export default function Home() {
           <button onClick={() => document.getElementById("catalog")?.scrollIntoView({behavior:"smooth"})}><Smartphone size={17}/> المنتجات</button>
         </nav>
 
-        <div className="legacy-actions">
-          <button className="theme-toggle" aria-label="بحث" title="بحث" onClick={() => { document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }); window.setTimeout(() => document.querySelector<HTMLInputElement>(".legacy-search input")?.focus(), 350); }}>
-            <Search size={19}/>
-          </button>
-          <button className="raseed-balance-button" onClick={() => setAuthOpen(true)} aria-label="رصيدي">
-            <span>رصيد الحساب</span><strong>{customerQuery.data ? money(customerQuery.data.balanceCents ?? 0) : "تسجيل الدخول"}</strong>
-          </button>
-          <button className="raseed-wallet-topup" onClick={() => setAuthOpen(true)}><CreditCard size={17}/> تعبئة الرصيد</button>
-          <button className="raseed-notifications-button" onClick={() => setAuthOpen(true)} aria-label="الإشعارات" title="الإشعارات"><Bell size={19}/></button>
-          <button className="raseed-header-settings" onClick={() => setSettingsOpen(v => !v)} aria-label="الإعدادات" title="الإعدادات"><Settings size={20}/></button>
-          {settingsOpen && <div className="raseed-header-settings-popover"><strong>إعدادات رصيد</strong><button onClick={() => {setLightMode(v => !v);setSettingsOpen(false);}}>{lightMode ? <Sun size={16}/> : <Moon size={16}/>} تغيير المظهر</button></div>}
-          <button
-            className="theme-toggle"
-            onClick={() => setLightMode((v) => !v)}
-            aria-label="تبديل المظهر"
-          >
-            {lightMode ? (
-              <Moon size={19} />
-            ) : (
-              <Sun size={19} />
-            )}
-          </button>
-
-          <button
-            className="legacy-menu"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label="القائمة"
-          >
-            <Menu size={23} />
+        <div className="legacy-actions raseed-header-actions">
+          <button type="button" className="raseed-header-account" onClick={() => setAuthOpen(true)} aria-label="تسجيل الدخول أو إنشاء حساب">
+            <UserRound size={21}/>
+            <span>مرحباً بك</span>
+            <ChevronLeft size={16}/>
           </button>
         </div>
 
@@ -870,7 +847,7 @@ export default function Home() {
             </> 
           )}
         </section></div><aside className="raseed-right-sidebar">
-        <div className="raseed-wallet-card"><span>رصيد حسابك</span><strong>{customerQuery.data ? money(customerQuery.data.balanceCents ?? 0) : "سجّل دخولك"}</strong><button className="raseed-wallet-add-button" onClick={() => setAuthOpen(true)} aria-label="إضافة رصيد للمحفظة عبر شام كاش"><i>＋</i><span>إضافة رصيد</span></button></div>
+        <div className="raseed-wallet-card"><div className="raseed-wallet-illustration" aria-hidden="true"><Wallet size={72}/><span>✦</span></div><span>رصيد حسابك</span><strong>{customerQuery.data ? money(customerQuery.data.balanceCents ?? 0) : "سجّل دخولك"}</strong><button className="raseed-wallet-add-button" onClick={() => setAuthOpen(true)} aria-label="إضافة رصيد للمحفظة عبر شام كاش"><i>＋</i><span>إضافة رصيد</span></button></div>
         <button className="raseed-sidebar-settings" onClick={() => setSettingsOpen(v => !v)}><Settings size={22}/> الإعدادات <ChevronLeft size={17}/></button>
         {settingsOpen && <div className="raseed-sidebar-settings-panel"><button onClick={() => {setLightMode(v => !v);setSettingsOpen(false);}}>{lightMode ? <Sun size={16}/> : <Moon size={16}/>} تغيير المظهر</button></div>}
         <button className="raseed-sidebar-theme" onClick={() => setLightMode(v => !v)}>{lightMode ? <Sun/> : <Moon/>} المظهر</button>
