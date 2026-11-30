@@ -1644,3 +1644,15 @@
   background:linear-gradient(110deg,#e45cff,#8b20f5)!important;
   border-color:#efb0ff!important;
 }
+
+
+/* Raseed wallet: purple wallet styling aligned with the neon storefront. */
+.legacy-store:not(.theme-light) .raseed-wallet-card{
+  background:radial-gradient(circle at 82% 22%,#7e25c966,transparent 38%),linear-gradient(125deg,#25104b 0%,#17102f 52%,#0d0920 100%)!important;
+  border:1px solid #a34cff!important;
+  box-shadow:0 16px 42px #7b20db33,inset 0 1px #ffffff20!important;
+}
+.legacy-store:not(.theme-light) .raseed-wallet-card:after{border-color:#e4b8ff55!important;box-shadow:0 0 0 22px #c45cff18,0 0 0 44px #c45cff0c!important}
+.legacy-store:not(.theme-light) .raseed-wallet-card .raseed-wallet-add-button{background:linear-gradient(145deg,#d83cff,#7516eb)!important;border:1px solid #e3a0ff!important;color:#fff!important;box-shadow:0 8px 24px #a42cff66!important}
+.legacy-store:not(.theme-light) .raseed-wallet-card .raseed-wallet-add-button i{color:#fff!important;background:#ffffff20!important}
+.legacy-store:not(.theme-light) .raseed-wallet-card .raseed-wallet-hint{grid-column:1/-1;position:relative;z-index:1;color:#d8b9f4!important;font-size:11px!important;margin-top:4px;text-align:right}
