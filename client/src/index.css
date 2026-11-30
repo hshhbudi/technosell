@@ -1941,3 +1941,87 @@
  .admin-shell .admin-quick-grid b{font-size:11px}
  .admin-shell .admin-quick-grid small{font-size:9px}
 }
+
+
+/* Raseed owner dashboard — desktop sidebar and compact mobile navigation. */
+.admin-shell .admin-workspace{direction:rtl;display:grid;grid-template-columns:238px minmax(0,1fr);gap:22px;align-items:start;width:min(1600px,calc(100% - 36px));margin:22px auto 0}
+.admin-shell .admin-sidebar{position:sticky;top:88px;display:flex;flex-direction:column;gap:7px;min-height:calc(100vh - 112px);padding:18px 14px;border:1px solid #353052;border-radius:22px;background:linear-gradient(180deg,#17102d 0%,#0d1020 100%);box-shadow:0 16px 40px #0004}
+.admin-shell .admin-sidebar-brand{display:flex;align-items:center;gap:12px;padding:7px 7px 19px;margin-bottom:8px;border-bottom:1px solid #39304e}
+.admin-shell .admin-sidebar-brand .brand-mark{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#a52cff,#5b10c9)!important;color:#fff!important;font-size:25px;box-shadow:0 0 24px #9e31ff55}
+.admin-shell .admin-sidebar-brand div{display:flex;flex-direction:column;gap:3px}
+.admin-shell .admin-sidebar-brand b{font-size:20px;color:#e8b9ff}
+.admin-shell .admin-sidebar-brand small{font-size:10px;color:#b6adcf}
+.admin-shell .admin-sidebar-caption{padding:6px 10px;color:#9685b4;font-size:10px}
+.admin-shell .admin-sidebar>button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:10px 12px;text-align:right;border:1px solid transparent;border-radius:12px;background:transparent;color:#d8d1e8;transition:background .18s,border-color .18s}
+.admin-shell .admin-sidebar>button>span{display:grid;place-items:center;width:25px;color:#c69bff}
+.admin-shell .admin-sidebar>button b{font-size:12px;font-weight:650}
+.admin-shell .admin-sidebar>button:hover{background:#281746;border-color:#51316e}
+.admin-shell .admin-sidebar>button.active{background:linear-gradient(100deg,#8619e8,#4d0aa8);border-color:#b76aff;color:#fff;box-shadow:0 8px 22px #8119dc44}
+.admin-shell .admin-sidebar>button.active>span{color:#fff}
+.admin-shell .admin-sidebar-footer{display:flex;flex-direction:column;gap:9px;margin-top:auto;padding:18px 8px 4px;border-top:1px solid #39304e;color:#a99bbb;font-size:10px}
+.admin-shell .admin-sidebar-footer button{display:flex;align-items:center;gap:8px;padding:9px 8px;border-radius:10px;background:#281421;border:1px solid #633045;color:#ffb7c4;text-align:right;font-size:11px}
+.admin-shell .admin-workspace>.admin-main{width:100%!important;max-width:none!important;margin:0!important;padding:0 0 36px!important;min-width:0}
+.admin-shell .admin-workspace .admin-section-tabs{display:none!important}
+.admin-shell .admin-dashboard-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);gap:16px;margin:0 0 20px}
+.admin-shell .admin-dashboard-grid .panel{min-width:0;margin:0}
+.admin-shell .admin-sales-panel{grid-column:1/-1}
+.admin-shell .admin-chart-total{color:#e7b6ff!important;font-size:15px!important;font-weight:800}
+.admin-shell .admin-sales-chart{display:grid;grid-template-columns:55px minmax(0,1fr);gap:12px;min-height:190px;padding:10px 4px 0}
+.admin-shell .admin-chart-y{display:flex;flex-direction:column;justify-content:space-between;padding:0 0 28px;color:#9d91b4;font-size:10px}
+.admin-shell .admin-chart-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;align-items:end;border-bottom:1px solid #51406b;background:repeating-linear-gradient(to bottom,transparent 0,transparent 47px,#ffffff0d 48px)}
+.admin-shell .admin-chart-day{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;height:100%;min-width:0}
+.admin-shell .admin-chart-bar-track{display:flex;align-items:flex-end;justify-content:center;width:100%;height:142px}
+.admin-shell .admin-chart-bar-track i{display:block;width:min(34px,70%);min-height:5px;border-radius:9px 9px 2px 2px;background:linear-gradient(180deg,#e5a1ff,#9b2cff 70%,#5c13b9);box-shadow:0 0 18px #9c30ff55;transition:height .25s}
+.admin-shell .admin-chart-day>b{font-size:10px;color:#d8c8ef}
+.admin-shell .admin-chart-day>small{font-size:9px;color:#a99bbb;white-space:nowrap}
+.admin-shell .admin-system-panel .panel-head>svg{color:#45d68c}
+.admin-shell .admin-system-row{display:flex;align-items:center;gap:11px;padding:13px 0;border-top:1px solid #ffffff12}
+.admin-shell .admin-system-row>span{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#30d58a;box-shadow:0 0 12px #30d58a88}
+.admin-shell .admin-system-row>span.is-unknown{background:#e9ae48;box-shadow:0 0 12px #e9ae4888}
+.admin-shell .admin-system-row>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.admin-shell .admin-system-row b{font-size:12px;color:#f5f1e6}
+.admin-shell .admin-system-row small{font-size:10px;color:#b6c0d0}
+.admin-shell .admin-recent-orders{grid-column:1/-1}
+.admin-shell .admin-recent-order{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:15px;width:100%;padding:13px 3px;text-align:right;border:0;border-top:1px solid #ffffff12;background:transparent;color:#f5f1e6}
+.admin-shell .admin-recent-order:hover{background:#ffffff08}
+.admin-shell .admin-recent-order>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.admin-shell .admin-recent-order>span b{font-size:12px;color:#e5c5ff}
+.admin-shell .admin-recent-order>span small{font-size:10px;color:#b6c0d0}
+.admin-shell .admin-recent-order>strong{font-size:12px;white-space:nowrap}
+.admin-shell .admin-recent-order>em{font-style:normal;font-size:10px;padding:6px 9px;border-radius:30px;background:#302440;color:#d7b7ff;white-space:nowrap}
+.admin-shell .admin-recent-order>em.confirmed{background:#153a2b;color:#8de6b5}
+.admin-shell .admin-recent-order>em.rejected{background:#421f2b;color:#ffb3c0}
+.admin-shell .admin-empty-recent{padding:16px;color:#b6c0d0;font-size:12px}
+@media(max-width:1050px){
+ .admin-shell .admin-workspace{grid-template-columns:205px minmax(0,1fr);gap:14px;width:calc(100% - 24px)}
+ .admin-shell .admin-dashboard-grid{grid-template-columns:1fr}
+ .admin-shell .admin-sales-panel,.admin-shell .admin-recent-orders{grid-column:auto}
+}
+@media(max-width:760px){
+ .admin-shell .admin-workspace{display:flex;flex-direction:column;width:calc(100% - 18px);gap:12px;margin:12px auto 0}
+ .admin-shell .admin-sidebar{position:relative;top:auto;width:100%;min-height:0;padding:10px;border-radius:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .admin-shell .admin-sidebar-brand{grid-column:1/-1;padding:3px 4px 10px;margin:0 0 2px}
+ .admin-shell .admin-sidebar-brand .brand-mark{width:36px;height:36px;font-size:20px}
+ .admin-shell .admin-sidebar-brand b{font-size:16px}
+ .admin-shell .admin-sidebar-caption,.admin-shell .admin-sidebar-footer{display:none}
+ .admin-shell .admin-sidebar>button{justify-content:center;flex-direction:column;gap:4px;min-height:62px;padding:7px 3px}
+ .admin-shell .admin-sidebar>button>span{width:auto}
+ .admin-shell .admin-sidebar>button b{font-size:10px}
+ .admin-shell .admin-workspace>.admin-main{width:100%!important;margin:0!important;padding-bottom:25px!important}
+ .admin-shell .admin-workspace .admin-section-tabs{display:flex!important;order:0;overflow-x:auto!important;gap:7px!important;margin:0 0 14px!important;padding:7px!important}
+ .admin-shell .admin-workspace .admin-section-tabs button{flex:0 0 auto!important;min-width:105px!important}
+ .admin-shell .admin-dashboard-grid{grid-template-columns:1fr;gap:11px}
+ .admin-shell .admin-sales-chart{min-height:160px;grid-template-columns:38px minmax(0,1fr);gap:7px}
+ .admin-shell .admin-chart-bars{gap:5px}
+ .admin-shell .admin-chart-bar-track{height:112px}
+ .admin-shell .admin-chart-day>b{font-size:9px}
+ .admin-shell .admin-chart-day>small{font-size:8px}
+ .admin-shell .admin-recent-order{grid-template-columns:minmax(0,1fr) auto;gap:7px}
+ .admin-shell .admin-recent-order>em{grid-column:2;grid-row:1}
+ .admin-shell .admin-recent-order>strong{grid-column:2;grid-row:2}
+}
+@media(max-width:390px){
+ .admin-shell .admin-sidebar{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .admin-shell .admin-sidebar>button{min-height:56px}
+ .admin-shell .admin-recent-order>span small{font-size:9px}
+}
