@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowRight, BadgePercent, Bell, Box, CalendarDays, CheckCircle2, Clock3, CreditCard, Gamepad2, Headset, LayoutDashboard, LogOut, Package, Plus, RefreshCw, Search, ShoppingBag, Smartphone, Trash2, TrendingUp, Users, WalletCards, X } from "lucide-react";
+import { ArrowRight, BadgePercent, Bell, Box, CalendarDays, CheckCircle2, Clock3, CreditCard, Gamepad2, Headset, LayoutDashboard, LogOut, Package, Plus, RefreshCw, Search, ShoppingBag, Settings, Smartphone, Trash2, TrendingUp, Users, WalletCards, X } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { startLogin } from "@/const";
@@ -326,7 +326,7 @@ const removeProduct = trpc.admin.products.delete.useMutation({ onSuccess: async(
                 <polyline points={salesDays.map((day,index)=>`${salesDays.length===1?350:index*700/(salesDays.length-1)},${150-(day.value/maxSales)*130}`).join(" ")} fill="none" stroke="#c04bff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
                 {salesDays.map((day,index)=><circle key={day.key} cx={salesDays.length===1?350:index*700/(salesDays.length-1)} cy={150-(day.value/maxSales)*130} r="5" fill="#fff" stroke="#c04bff" strokeWidth="3"/>)}
               </svg>
-              <div className="admin-line-chart-labels">{salesDays.map(day=><span key={day.key}>{day.label}</span>)}</div>
+              <div className="admin-line-chart-labels" style={{gridTemplateColumns:`repeat(${salesDays.length},minmax(0,1fr))`}}>{salesDays.map(day=><span key={day.key}>{day.label}</span>)}</div>
             </div>
           </div>
         </article>
