@@ -2136,3 +2136,14 @@
 .admin-shell .admin-recent-order>em{grid-column:2;grid-row:1}.admin-shell .admin-recent-order>strong{grid-column:2;grid-row:2}
 }
 @media(max-width:390px){.admin-shell .admin-topbar-date span{max-width:120px;overflow:hidden;text-overflow:ellipsis}.admin-shell .admin-sidebar-nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}.admin-shell .admin-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+
+.admin-shell .admin-customers-panel,.admin-shell .admin-settings-panel{margin-bottom:18px!important;padding:20px!important;border:1px solid #6823a3!important;border-radius:22px!important;background:linear-gradient(145deg,#16052f,#0d0524)!important}
+.admin-shell .admin-customer-row,.admin-shell .admin-setting-row{display:flex;align-items:center;gap:13px;padding:14px 2px;border-top:1px solid #ffffff16;color:#f5eaff}
+.admin-shell .admin-customer-avatar{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#4b1490;color:#f5d9ff}
+.admin-shell .admin-customer-row>div,.admin-shell .admin-setting-row>div{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.admin-shell .admin-customer-row b,.admin-shell .admin-setting-row b{font-size:12px;color:#fff}
+.admin-shell .admin-customer-row small,.admin-shell .admin-setting-row small{font-size:10px;color:#c6addb}
+.admin-shell .admin-customer-row>strong,.admin-shell .admin-setting-row>strong{font-size:12px;color:#f1d8ff;white-space:nowrap}
+.admin-shell .admin-setting-row{justify-content:space-between}
+@media(max-width:760px){.admin-shell .admin-setting-row{align-items:flex-start;flex-direction:column}.admin-shell .admin-customer-row>strong{font-size:10px}}
