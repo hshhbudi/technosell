@@ -286,12 +286,12 @@ const removeProduct = trpc.admin.products.delete.useMutation({ onSuccess: async(
         <nav className="admin-sidebar-nav">
           <button type="button" className={activeSection==="dashboard"?"active":""} onClick={()=>setActiveSection("dashboard")}><LayoutDashboard/><b>الرئيسية</b></button>
           <button type="button" className={activeSection==="payments"?"active":""} onClick={()=>setActiveSection("payments")}><ShoppingBag/><b>الطلبات</b></button>
+          <button type="button" className={activeSection==="customers"?"active":""} onClick={()=>setActiveSection("customers")}><Users/><b>العملاء</b></button>
           <button type="button" className={activeSection==="products"?"active":""} onClick={()=>setActiveSection("products")}><Package/><b>المنتجات</b></button>
           <button type="button" className={activeSection==="offers"?"active":""} onClick={()=>setActiveSection("offers")}><BadgePercent/><b>العروض</b></button>
           <button type="button" className={activeSection==="balance"?"active":""} onClick={()=>setActiveSection("balance")}><WalletCards/><b>المحفظة</b></button>
-          <button type="button" className={activeSection==="customers"?"active":""} onClick={()=>setActiveSection("customers")}><Users/><b>العملاء</b></button>
-          <button type="button" className={activeSection==="reports"?"active":""} onClick={()=>setActiveSection("reports")}><TrendingUp/><b>التقارير</b></button>
           <button type="button" className={activeSection==="settings"?"active":""} onClick={()=>setActiveSection("settings")}><Settings/><b>الإعدادات</b></button>
+          <button type="button" className={activeSection==="reports"?"active":""} onClick={()=>setActiveSection("reports")}><TrendingUp/><b>التقارير</b></button>
           <button type="button" className={activeSection==="games"?"active":""} onClick={()=>{setSupplierSyncSection("الألعاب");setActiveSection("games");}}><Gamepad2/><b>الألعاب</b></button>
           <button type="button" className={activeSection==="apps"?"active":""} onClick={()=>{setSupplierSyncSection("التطبيقات");setActiveSection("apps");}}><Smartphone/><b>التطبيقات</b></button>
           <button type="button" className="admin-sidebar-action" onClick={()=>syncSupplier.mutate({section:"all"})} disabled={syncSupplier.isPending}><RefreshCw/><b>{syncSupplier.isPending?"جارٍ التحديث":"المزامنة"}</b></button>
