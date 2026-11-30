@@ -847,7 +847,7 @@ export default function Home() {
             </> 
           )}
         </section></div><aside className="raseed-right-sidebar">
-        <div className="raseed-wallet-card"><div className="raseed-wallet-illustration" aria-hidden="true"><Wallet size={72}/><span>✦</span></div><span>رصيد حسابك</span><strong>{customerQuery.data ? money(customerQuery.data.balanceCents ?? 0) : "سجّل دخولك"}</strong><button className="raseed-wallet-add-button" onClick={() => setAuthOpen(true)} aria-label="إضافة رصيد للمحفظة عبر شام كاش"><i>＋</i><span>إضافة رصيد</span></button></div>
+        <div className="raseed-wallet-card"><div className="raseed-wallet-illustration" aria-hidden="true"><Wallet size={72}/><span>✦</span></div><div className="raseed-wallet-summary"><span>رصيد حسابك</span><strong>{customerQuery.data ? money(customerQuery.data.balanceCents ?? 0) : "سجّل دخولك"}</strong></div><button className="raseed-wallet-add-button" onClick={() => setAuthOpen(true)} aria-label="إضافة رصيد"><i>＋</i></button></div>
         <button className="raseed-sidebar-settings" onClick={() => setSettingsOpen(v => !v)}><Settings size={22}/> الإعدادات <ChevronLeft size={17}/></button>
         {settingsOpen && <div className="raseed-sidebar-settings-panel"><button onClick={() => {setLightMode(v => !v);setSettingsOpen(false);}}>{lightMode ? <Sun size={16}/> : <Moon size={16}/>} تغيير المظهر</button></div>}
         <button className="raseed-sidebar-theme" onClick={() => setLightMode(v => !v)}>{lightMode ? <Sun/> : <Moon/>} المظهر</button>
