@@ -1655,4 +1655,3 @@
 .legacy-store:not(.theme-light) .raseed-wallet-card:after{border-color:#e4b8ff55!important;box-shadow:0 0 0 22px #c45cff18,0 0 0 44px #c45cff0c!important}
 .legacy-store:not(.theme-light) .raseed-wallet-card .raseed-wallet-add-button{background:linear-gradient(145deg,#d83cff,#7516eb)!important;border:1px solid #e3a0ff!important;color:#fff!important;box-shadow:0 8px 24px #a42cff66!important}
 .legacy-store:not(.theme-light) .raseed-wallet-card .raseed-wallet-add-button i{color:#fff!important;background:#ffffff20!important}
-.legacy-store:not(.theme-light) .raseed-wallet-card .raseed-wallet-hint{grid-column:1/-1;position:relative;z-index:1;color:#d8b9f4!important;font-size:11px!important;margin-top:4px;text-align:right}
