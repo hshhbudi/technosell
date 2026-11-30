@@ -1811,3 +1811,109 @@
  .legacy-store:not(.theme-light) .raseed-wallet-card>strong{font-size:26px!important}
  .legacy-store:not(.theme-light) .raseed-wallet-card .raseed-wallet-add-button{min-height:44px!important;margin-top:7px!important}
 }
+
+
+/* Final wallet-card layout: artwork | balance | round plus action. */
+.legacy-store:not(.theme-light) .raseed-wallet-card{
+ direction:ltr!important;
+ display:grid!important;
+ grid-template-columns:108px minmax(0,1fr) 76px!important;
+ grid-template-rows:1fr!important;
+ align-items:center!important;
+ gap:14px!important;
+ min-height:190px!important;
+ height:auto!important;
+ padding:20px 22px!important;
+ overflow:hidden!important;
+ box-sizing:border-box!important;
+ border-radius:28px!important;
+ background:radial-gradient(circle at 14% 45%,#7620c966,transparent 38%),linear-gradient(115deg,#21094b,#100725 70%,#0b061b)!important;
+ border:1px solid #bd49ff!important;
+ box-shadow:0 12px 36px #9d25ef33,inset 0 1px #ffffff22!important;
+}
+.legacy-store:not(.theme-light) .raseed-wallet-illustration{
+ grid-column:1!important;grid-row:1!important;
+ display:grid!important;place-items:center!important;
+ width:104px!important;height:116px!important;
+ min-width:0!important;max-width:100%!important;
+ position:relative!important;transform:rotate(-6deg)!important;
+ border-radius:23px!important;
+ color:#f7dcff!important;
+ background:linear-gradient(145deg,#9d28ff,#4b0ca4 72%,#26084e)!important;
+ border:1px solid #d99aff!important;
+ box-shadow:0 12px 26px #05001499,inset 0 1px #fff5!important;
+}
+.legacy-store:not(.theme-light) .raseed-wallet-illustration svg{width:75px!important;height:75px!important;stroke-width:1.5!important;filter:drop-shadow(0 7px 8px #05001499)!important}
+.legacy-store:not(.theme-light) .raseed-wallet-illustration span{position:absolute!important;top:7px!important;right:10px!important;color:#ffe28a!important;font-size:23px!important}
+.legacy-store:not(.theme-light) .raseed-wallet-summary{
+ grid-column:2!important;grid-row:1!important;
+ display:flex!important;flex-direction:column!important;
+ justify-content:center!important;align-items:flex-start!important;
+ gap:8px!important;min-width:0!important;direction:rtl!important;
+ position:relative!important;z-index:2!important;
+}
+.legacy-store:not(.theme-light) .raseed-wallet-summary>span{
+ display:block!important;color:#e9d4ff!important;
+ font-size:15px!important;line-height:1.4!important;
+ white-space:normal!important;
+}
+.legacy-store:not(.theme-light) .raseed-wallet-summary>strong{
+ display:block!important;color:#fff!important;
+ font-size:clamp(24px,4vw,38px)!important;
+ line-height:1.2!important;direction:ltr!important;
+ text-align:left!important;white-space:nowrap!important;
+}
+.legacy-store:not(.theme-light) .raseed-wallet-card .raseed-wallet-add-button{
+ grid-column:3!important;grid-row:1!important;
+ display:grid!important;place-items:center!important;
+ position:relative!important;inset:auto!important;transform:none!important;
+ justify-self:center!important;align-self:center!important;
+ width:68px!important;min-width:68px!important;max-width:68px!important;
+ height:68px!important;min-height:68px!important;max-height:68px!important;
+ margin:0!important;padding:0!important;box-sizing:border-box!important;
+ border-radius:50%!important;
+ background:linear-gradient(145deg,#d832ff,#7500ec)!important;
+ border:1px solid #e8a7ff!important;
+ color:#fff!important;box-shadow:0 8px 24px #a42cff66,inset 0 1px #fff5!important;
+}
+.legacy-store:not(.theme-light) .raseed-wallet-card .raseed-wallet-add-button i{
+ display:block!important;width:auto!important;height:auto!important;
+ margin:0!important;padding:0!important;background:transparent!important;
+ color:#fff!important;font-size:44px!important;font-style:normal!important;
+ font-weight:300!important;line-height:1!important;
+}
+.legacy-store:not(.theme-light) .raseed-wallet-card .raseed-wallet-add-button span{display:none!important}
+@media(max-width:800px){
+ .legacy-store:not(.theme-light) .raseed-wallet-card{
+  grid-template-columns:88px minmax(0,1fr) 60px!important;
+  grid-template-rows:1fr!important;gap:10px!important;
+  width:100%!important;min-height:160px!important;
+  padding:16px!important;margin:0!important;
+ }
+ .legacy-store:not(.theme-light) .raseed-wallet-illustration{
+  width:84px!important;height:100px!important;border-radius:19px!important;
+ }
+ .legacy-store:not(.theme-light) .raseed-wallet-illustration svg{width:64px!important;height:64px!important}
+ .legacy-store:not(.theme-light) .raseed-wallet-summary{gap:7px!important}
+ .legacy-store:not(.theme-light) .raseed-wallet-summary>span{font-size:13px!important}
+ .legacy-store:not(.theme-light) .raseed-wallet-summary>strong{font-size:clamp(22px,5.5vw,31px)!important}
+ .legacy-store:not(.theme-light) .raseed-wallet-card .raseed-wallet-add-button{
+  width:58px!important;min-width:58px!important;max-width:58px!important;
+  height:58px!important;min-height:58px!important;max-height:58px!important;
+ }
+ .legacy-store:not(.theme-light) .raseed-wallet-card .raseed-wallet-add-button i{font-size:38px!important}
+}
+@media(max-width:380px){
+ .legacy-store:not(.theme-light) .raseed-wallet-card{
+  grid-template-columns:70px minmax(0,1fr) 52px!important;
+  gap:8px!important;padding:12px!important;min-height:142px!important;
+ }
+ .legacy-store:not(.theme-light) .raseed-wallet-illustration{width:68px!important;height:84px!important}
+ .legacy-store:not(.theme-light) .raseed-wallet-illustration svg{width:53px!important;height:53px!important}
+ .legacy-store:not(.theme-light) .raseed-wallet-summary>strong{font-size:21px!important}
+ .legacy-store:not(.theme-light) .raseed-wallet-card .raseed-wallet-add-button{
+  width:50px!important;min-width:50px!important;max-width:50px!important;
+  height:50px!important;min-height:50px!important;max-height:50px!important;
+ }
+ .legacy-store:not(.theme-light) .raseed-wallet-card .raseed-wallet-add-button i{font-size:34px!important}
+}
