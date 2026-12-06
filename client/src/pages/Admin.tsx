@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, BadgePercent, Bell, Box, CalendarDays, CheckCircle2, Clock3, CreditCard, Gamepad2, Headset, LayoutDashboard, LogOut, Package, Plus, RefreshCw, Search, ShoppingBag, Settings, Smartphone, Trash2, TrendingUp, Users, WalletCards, X } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -172,6 +172,42 @@ export default function Admin() {
   const supplierProfileQuery = trpc.supplier.profile.useQuery(undefined, { enabled: Boolean(auth.user?.role === "admin"), refetchInterval: 60_000, retry: false });
   const ordersQuery = trpc.admin.orders.list.useQuery(undefined, { enabled: Boolean(auth.user?.role === "admin"), retry: false, refetchInterval: 15_000 });
   const updateOrder = trpc.admin.orders.updateStatus.useMutation({ onSuccess: ()=>ordersQuery.refetch() });
+  const [ownerSoundEnabled, setOwnerSoundEnabled] = useState(false);
+  const knownPendingWalletIds = useRef<Set<number> | null>(null);
+  const ownerAudioContext = useRef<AudioContext | null>(null);
+  useEffect(() => {
+    if (auth.user?.role !== "admin") return;
+    const pendingWalletOrders = (ordersQuery.data ?? []).filter(order => order.paymentStatus === "pending" && isWalletTopupOrder(order.items));
+    const currentIds = new Set(pendingWalletOrders.map(order => order.id));
+    const previousIds = knownPendingWalletIds.current;
+    const newOrders = previousIds ? pendingWalletOrders.filter(order => !previousIds.has(order.id)) : [];
+    knownPendingWalletIds.current = currentIds;
+    if (!ownerSoundEnabled || newOrders.length === 0) return;
+
+    const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (AudioContextClass) {
+      const audio = ownerAudioContext.current ?? new AudioContextClass();
+      ownerAudioContext.current = audio;
+      void audio.resume().then(() => {
+        const now = audio.currentTime;
+        [0, 0.18, 0.36].forEach((offset, index) => {
+          const oscillator = audio.createOscillator();
+          const gain = audio.createGain();
+          oscillator.type = "sine";
+          oscillator.frequency.value = index === 1 ? 880 : 660;
+          gain.gain.setValueAtTime(0.0001, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.14);
+          oscillator.connect(gain).connect(audio.destination);
+          oscillator.start(now + offset);
+          oscillator.stop(now + offset + 0.15);
+        });
+      });
+    }
+    if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+      new Notification("طلب تعبئة رصيد جديد", { body: `${newOrders[0].customerName} أرسل طلب تعبئة رصيد`, tag: "raseed-wallet-topup" });
+    }
+  }, [auth.user?.role, ordersQuery.data, ownerSoundEnabled]);
   const utils = trpc.useUtils();
   const syncSupplier = trpc.supplier.sync.useMutation({
     onSuccess: async (result) => {
@@ -277,9 +313,9 @@ const removeProduct = trpc.admin.products.delete.useMutation({ onSuccess: async(
         <div className="admin-topbar-welcome"><span className="admin-owner-avatar"><Users size={25}/></span><div><b>أهلاً بك 👑</b><small>المالك</small></div></div>
         <div className="admin-topbar-center">
           <div className="admin-topbar-date"><CalendarDays size={19}/><span>{new Date().toLocaleDateString("ar-SY",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</span></div>
-          <div className="admin-topbar-bell-wrap"><button className="icon-btn" title="إشعارات المالك" aria-label="إشعارات المالك" onClick={()=>setNotificationsOpen(v=>!v)}><Bell size={21}/>{orders.filter(o=>o.paymentStatus==='pending').length>0&&<i>{orders.filter(o=>o.paymentStatus==='pending').length}</i>}</button>{notificationsOpen&&<div className="admin-notifications"><strong>إشعارات المالك</strong>{orders.filter(o=>o.paymentStatus==='pending').slice(0,8).map(order=><button key={order.id} onClick={()=>{setActiveSection(isWalletTopupOrder(order.items)?"balance":"payments");setNotificationsOpen(false)}}><b>{isWalletTopupOrder(order.items)?"طلب تعبئة رصيد جديد":"طلب دفع جديد"}</b><span>{order.customerName} · {order.orderNumber}</span><small>{new Date(order.createdAt).toLocaleString("ar-SY")}</small></button>)}{orders.filter(o=>o.paymentStatus==='pending').length===0&&<p>لا توجد طلبات بانتظار المراجعة.</p>}</div>}</div>
+          <div className="admin-topbar-bell-wrap"><button className="icon-btn" title="إشعارات المالك" aria-label="إشعارات المالك" onClick={()=>setNotificationsOpen(v=>!v)}><Bell size={21}/>{orders.filter(o=>o.paymentStatus==='pending').length>0&&<i>{orders.filter(o=>o.paymentStatus==='pending').length}</i>}</button><button type="button" className={`owner-sound-toggle ${ownerSoundEnabled ? "enabled" : ""}`} title="تفعيل صوت إشعارات طلبات التعبئة" onClick={async()=>{const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext; if (AudioContextClass) { const audio = ownerAudioContext.current ?? new AudioContextClass(); ownerAudioContext.current = audio; await audio.resume(); } if (typeof Notification !== "undefined" && Notification.permission === "default") await Notification.requestPermission(); setOwnerSoundEnabled(true);}}>{ownerSoundEnabled ? "الصوت مفعّل" : "تفعيل الصوت"}</button>{notificationsOpen&&<div className="admin-notifications"><strong>إشعارات المالك</strong>{orders.filter(o=>o.paymentStatus==='pending').slice(0,8).map(order=><button key={order.id} onClick={()=>{setActiveSection(isWalletTopupOrder(order.items)?"balance":"payments");setNotificationsOpen(false)}}><b>{isWalletTopupOrder(order.items)?"طلب تعبئة رصيد جديد":"طلب دفع جديد"}</b><span>{order.customerName} · {order.orderNumber}</span><small>{new Date(order.createdAt).toLocaleString("ar-SY")}</small></button>)}{orders.filter(o=>o.paymentStatus==='pending').length===0&&<p>لا توجد طلبات بانتظار المراجعة.</p>}</div>}</div>
         </div>
-        <div className="admin-brand raseed-topbar-brand"><span className="brand-mark">R</span><span>Raseed</span></div>
+        <div className="admin-brand raseed-topbar-brand"><span className="brand-mark">ر</span><span dir="rtl">رصيد</span></div>
       </header>
       <div className="admin-workspace">
       <aside className="admin-sidebar" aria-label="التنقل في لوحة المالك">

@@ -600,7 +600,7 @@ export default function Home() {
       <header className="legacy-header">
         <Link href="/" className="legacy-logo">
           <img className="raseed-logo-image" src="/icons/raseed-logo.svg" alt="رصيد" />
-          <span className="raseed-wordmark"><b><i>R</i><i>a</i><i>s</i><i>e</i><i>e</i><i>d</i></b><small>متجرك الرقمي الأول</small></span>
+          <span className="raseed-wordmark"><b dir="rtl">رصيد</b><small>متجرك الرقمي الأول</small></span>
         </Link>
 
         <nav className={menuOpen ? "open" : ""}>
@@ -655,7 +655,7 @@ export default function Home() {
           <div className="legacy-hero-art raseed-hero-art">
             <div className="hero-glow" />
             <div className="hero-device raseed-gift-device">
-              <div className="device-brand">RASEED • DIGITAL STORE</div>
+              <div className="device-brand">رصيد • المتجر الرقمي</div>
               <div className="hero-icons"><Gamepad2 /><span>+</span><CreditCard /></div>
               <strong>كل احتياجاتك الرقمية</strong>
               <small>GAMES • LIVE APPS • GIFT CARDS</small>

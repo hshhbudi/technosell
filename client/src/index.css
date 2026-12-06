@@ -2198,4 +2198,6 @@
 .admin-shell .admin-system-row small,.admin-shell .admin-recent-order>span small,.admin-shell .admin-customer-row small,.admin-shell .admin-setting-row small{color:#cfb8e4!important}
 .admin-shell .admin-customer-avatar{background:linear-gradient(145deg,#8e12df,#4d078d)!important;color:#fff!important}
 .admin-shell .admin-customer-row>strong,.admin-shell .admin-setting-row>strong{color:#f0d9ff!important}
+.admin-shell .owner-sound-toggle{min-height:32px;padding:6px 10px;border:1px solid #8d3bd0;border-radius:999px;background:#24103d;color:#ead7fa;font:inherit;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
+.admin-shell .owner-sound-toggle:hover,.admin-shell .owner-sound-toggle.enabled{background:linear-gradient(120deg,#a70df1,#6900d6);border-color:#d15cff;color:#fff}
 @media(max-width:760px){.admin-shell .admin-sidebar{background:linear-gradient(145deg,#12042a,#0b021c)!important;border-color:#65249e!important}}
