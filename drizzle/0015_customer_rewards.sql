@@ -1,10 +1,9 @@
-ALTER TABLE `customer_accounts` ADD COLUMN `referralCode` varchar(24) NULL;
-ALTER TABLE `customer_accounts` ADD COLUMN `referredByCustomerId` int NULL;
-ALTER TABLE `customer_accounts` ADD COLUMN `lifetimeTopupCents` int NOT NULL DEFAULT 0;
+ALTER TABLE `customer_accounts` ADD COLUMN IF NOT EXISTS `referralCode` varchar(24) NULL;
+ALTER TABLE `customer_accounts` ADD COLUMN IF NOT EXISTS `referredByCustomerId` int NULL;
+ALTER TABLE `customer_accounts` ADD COLUMN IF NOT EXISTS `lifetimeTopupCents` int NOT NULL DEFAULT 0;
 UPDATE `customer_accounts` SET `referralCode` = CONCAT('R', UPPER(SUBSTRING(REPLACE(UUID(), '-', ''), 1, 12))) WHERE `referralCode` IS NULL;
-ALTER TABLE `customer_accounts` ADD UNIQUE INDEX `customer_accounts_referralCode_unique` (`referralCode`);
 
-CREATE TABLE `referral_rewards` (
+CREATE TABLE IF NOT EXISTS `referral_rewards` (
   `id` int AUTO_INCREMENT NOT NULL,
   `referrerCustomerId` int NOT NULL,
   `referredCustomerId` int NOT NULL,
@@ -16,7 +15,7 @@ CREATE TABLE `referral_rewards` (
   CONSTRAINT `referral_rewards_order_unique` UNIQUE (`qualifyingOrderId`)
 );
 
-CREATE TABLE `wheel_spins` (
+CREATE TABLE IF NOT EXISTS `wheel_spins` (
   `id` int AUTO_INCREMENT NOT NULL,
   `customerId` int NOT NULL,
   `triggerOrderId` int NOT NULL,
@@ -30,3 +29,5 @@ CREATE TABLE `wheel_spins` (
   CONSTRAINT `wheel_spins_pk` PRIMARY KEY (`id`),
   CONSTRAINT `wheel_customer_threshold_unique` UNIQUE (`customerId`, `thresholdNumber`)
 );
+
+ALTER TABLE `customer_accounts` ADD UNIQUE INDEX `customer_accounts_referralCode_unique` (`referralCode`);
