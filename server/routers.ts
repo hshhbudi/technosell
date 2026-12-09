@@ -43,6 +43,12 @@ listProducts,
   createCustomer,
   getCustomerByEmail,
   getCustomerById,
+  getCustomerByReferralCode,
+  getCustomerRewards,
+  spinAvailableWheel,
+  processConfirmedWalletTopup,
+  getUsableWheelReward,
+  markWheelRewardUsed,
 } from "./db";
 
 import {
@@ -149,6 +155,8 @@ const customerSafe = (
     takaId: customer.takaId,
     bigoId: customer.bigoId,
     balanceCents: customer.balanceCents,
+    referralCode: customer.referralCode,
+    lifetimeTopupCents: customer.lifetimeTopupCents,
   };
 
 async function customerFromRequest(req: {
@@ -321,6 +329,22 @@ ${input.storeContext}`,
       return customer ? listCustomerOrders(customer.id) : [];
     }),
 
+    rewards: publicProcedure.query(async ({ ctx }) => {
+      const customer = await customerFromRequest(ctx.req);
+      if (!customer) return null;
+      const level = customer.lifetimeTopupCents >= 100000 ? "ماسي" : customer.lifetimeTopupCents >= 50000 ? "بلاتيني" : customer.lifetimeTopupCents >= 25000 ? "ذهبي" : customer.lifetimeTopupCents >= 10000 ? "فضي" : "برونزي";
+      const next = level === "برونزي" ? 10000 : level === "فضي" ? 25000 : level === "ذهبي" ? 50000 : level === "بلاتيني" ? 100000 : 100000;
+      return { ...(await getCustomerRewards(customer.id)), referralCode: customer.referralCode, lifetimeTopupCents: customer.lifetimeTopupCents, level, nextLevelCents: next };
+    }),
+
+    spinWheel: publicProcedure.input(z.object({ spinId: z.number().int().positive() })).mutation(async ({ input, ctx }) => {
+      const customer = await customerFromRequest(ctx.req);
+      if (!customer) throw new TRPCError({ code: "UNAUTHORIZED", message: "سجّل دخولك أولًا" });
+      const result = await spinAvailableWheel(customer.id, input.spinId);
+      if (!result) throw new TRPCError({ code: "BAD_REQUEST", message: "لا توجد لفة متاحة" });
+      return result;
+    }),
+
     register: publicProcedure
       .input(
         z.object({
@@ -333,6 +357,7 @@ ${input.storeContext}`,
           pubgServerId: z.string().max(120).optional(),
           takaId: z.string().max(120).optional(),
           bigoId: z.string().max(120).optional(),
+          referralCode: z.string().trim().max(24).optional(),
         })
       )
       .mutation(async ({ input, ctx }) => {
@@ -344,7 +369,8 @@ ${input.storeContext}`,
           });
         }
 
-        const { password, ...profile } = input;
+        const { password, referralCode, ...profile } = input;
+        const referrer = referralCode ? await getCustomerByReferralCode(referralCode) : undefined;
 
         const customer = await createCustomer({
           ...profile,
@@ -356,6 +382,7 @@ ${input.storeContext}`,
           pubgServerId: input.pubgServerId || null,
           takaId: input.takaId || null,
           bigoId: input.bigoId || null,
+          referredByCustomerId: referrer?.id ?? null,
         });
 
         await setCustomerCookie(ctx.res, customer.id);
@@ -541,6 +568,7 @@ ${input.storeContext}`,
           totalCents: z.number().int().positive().max(10_000_000),
           paymentReference: z.string().max(160).optional(),
           paymentProofData: z.string().max(8_000_000).optional(),
+          wheelSpinId: z.number().int().positive().optional(),
         })
       )
       .mutation(async ({ input, ctx }) => {
@@ -654,6 +682,16 @@ ${input.storeContext}`,
           });
         }
 
+        const wheelReward = input.wheelSpinId
+          ? await getUsableWheelReward(customer.id, input.wheelSpinId, product.storeSection || product.category || "")
+          : null;
+        if (input.wheelSpinId && !wheelReward) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "قسيمة العجلة غير صالحة لهذا القسم أو مستخدمة مسبقًا" });
+        }
+        if (wheelReward?.discountPercent) {
+          totalCents = Math.max(1, Math.floor(totalCents * (100 - wheelReward.discountPercent) / 100));
+        }
+
         const spent = await spendCustomerBalance(
           customer.id,
           totalCents
@@ -703,6 +741,7 @@ ${input.storeContext}`,
         }
 
         try {
+          if (wheelReward) await markWheelRewardUsed(wheelReward.id, order.id);
           await dispatchFast4TopOrder(order);
         } catch (error) {
           console.error(

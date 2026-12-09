@@ -44,12 +44,42 @@ export const customerAccounts = mysqlTable("customer_accounts", {
   takaId: varchar("takaId", { length: 120 }),
   bigoId: varchar("bigoId", { length: 120 }),
   balanceCents: int("balanceCents").default(0).notNull(),
+  referralCode: varchar("referralCode", { length: 24 }).unique(),
+  referredByCustomerId: int("referredByCustomerId"),
+  lifetimeTopupCents: int("lifetimeTopupCents").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 
 export type CustomerAccount = typeof customerAccounts.$inferSelect;
 export type InsertCustomerAccount = typeof customerAccounts.$inferInsert;
+
+export const referralRewards = mysqlTable("referral_rewards", {
+  id: int("id").autoincrement().primaryKey(),
+  referrerCustomerId: int("referrerCustomerId").notNull(),
+  referredCustomerId: int("referredCustomerId").notNull().unique(),
+  qualifyingOrderId: int("qualifyingOrderId").notNull().unique(),
+  rewardCents: int("rewardCents").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const wheelSpins = mysqlTable("wheel_spins", {
+  id: int("id").autoincrement().primaryKey(),
+  customerId: int("customerId").notNull(),
+  triggerOrderId: int("triggerOrderId").notNull(),
+  thresholdNumber: int("thresholdNumber").notNull(),
+  discountPercent: int("discountPercent"),
+  discountCategory: varchar("discountCategory", { length: 24 }),
+  status: mysqlEnum("status", ["available", "used"]).notNull().default("available"),
+  usedOrderId: int("usedOrderId"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  spunAt: timestamp("spunAt"),
+}, (table) => ({
+  customerThresholdUnique: uniqueIndex("wheel_customer_threshold_unique").on(table.customerId, table.thresholdNumber),
+}));
+
+export type ReferralReward = typeof referralRewards.$inferSelect;
+export type WheelSpin = typeof wheelSpins.$inferSelect;
 
 /**
  * Manual store products

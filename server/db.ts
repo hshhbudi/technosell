@@ -1,5 +1,6 @@
 
 import { and, desc, eq, gte, isNull, or, sql } from "drizzle-orm";
+import { randomBytes } from "node:crypto";
 import { drizzle } from "drizzle-orm/mysql2";
 import {
   InsertCustomerAccount,
@@ -13,6 +14,8 @@ import {
   supplierProducts,
   supplierCategories,
   mediaFiles,
+  referralRewards,
+  wheelSpins,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 import {
@@ -251,7 +254,11 @@ export async function createCustomer(input: InsertCustomerAccount) {
 
   const result = await db
     .insert(customerAccounts)
-    .values({ ...input, email: input.email.toLowerCase() });
+    .values({
+      ...input,
+      email: input.email.toLowerCase(),
+      referralCode: input.referralCode ?? `R${randomBytes(6).toString("hex").toUpperCase()}`,
+    });
 
   const created = await db
     .select()
@@ -260,6 +267,95 @@ export async function createCustomer(input: InsertCustomerAccount) {
     .limit(1);
 
   return created[0];
+}
+
+
+export async function getCustomerByReferralCode(code: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const rows = await db.select().from(customerAccounts)
+    .where(eq(customerAccounts.referralCode, code.trim().toUpperCase())).limit(1);
+  return rows[0];
+}
+
+export async function getCustomerRewards(customerId: number) {
+  const db = await getDb();
+  if (!db) return { spins: [], referrals: [] };
+  const [spins, referrals] = await Promise.all([
+    db.select().from(wheelSpins).where(eq(wheelSpins.customerId, customerId)).orderBy(desc(wheelSpins.createdAt)),
+    db.select().from(referralRewards).where(eq(referralRewards.referrerCustomerId, customerId)).orderBy(desc(referralRewards.createdAt)),
+  ]);
+  return { spins, referrals };
+}
+
+export async function spinAvailableWheel(customerId: number, spinId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  return db.transaction(async (tx) => {
+    const rows = await tx.select().from(wheelSpins).where(and(
+      eq(wheelSpins.id, spinId), eq(wheelSpins.customerId, customerId), eq(wheelSpins.status, "available")
+    )).limit(1);
+    const spin = rows[0];
+    if (!spin) return null;
+    const roll = Math.random();
+    const discountPercent = roll < 0.05 ? 8 : roll < 0.55 ? 6 : 4;
+    const discountCategory = Math.random() < 0.5 ? "التطبيقات" : "الألعاب";
+    await tx.update(wheelSpins).set({ discountPercent, discountCategory, status: "used", spunAt: new Date() })
+      .where(and(eq(wheelSpins.id, spinId), eq(wheelSpins.status, "available")));
+    return { ...spin, discountPercent, discountCategory, status: "used" as const };
+  });
+}
+
+
+export async function getUsableWheelReward(customerId: number, spinId: number, category: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const rows = await db.select().from(wheelSpins).where(and(
+    eq(wheelSpins.id, spinId), eq(wheelSpins.customerId, customerId), eq(wheelSpins.status, "used"), isNull(wheelSpins.usedOrderId), eq(wheelSpins.discountCategory, category)
+  )).limit(1);
+  return rows[0] ?? null;
+}
+
+export async function markWheelRewardUsed(spinId: number, orderId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(wheelSpins).set({ usedOrderId: orderId }).where(and(eq(wheelSpins.id, spinId), isNull(wheelSpins.usedOrderId)));
+}
+
+export async function processConfirmedWalletTopup(orderId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  return db.transaction(async (tx) => {
+    const order = (await tx.select().from(orders).where(eq(orders.id, orderId)).limit(1))[0];
+    if (!order?.customerId) return { spinsCreated: 0, referralRewardCents: 0 };
+    const customer = (await tx.select().from(customerAccounts).where(eq(customerAccounts.id, order.customerId)).limit(1))[0];
+    if (!customer) return { spinsCreated: 0, referralRewardCents: 0 };
+    const before = customer.lifetimeTopupCents ?? 0;
+    const after = before + order.total;
+    await tx.update(customerAccounts).set({ lifetimeTopupCents: after }).where(eq(customerAccounts.id, customer.id));
+    const oldThreshold = Math.floor(before / 500);
+    const newThreshold = Math.floor(after / 500);
+    let spinsCreated = 0;
+    for (let threshold = oldThreshold + 1; threshold <= newThreshold; threshold += 1) {
+      await tx.insert(wheelSpins).values({ customerId: customer.id, triggerOrderId: order.id, thresholdNumber: threshold })
+        .onDuplicateKeyUpdate({ set: { thresholdNumber: threshold } });
+      spinsCreated += 1;
+    }
+    let referralRewardCents = 0;
+    if (before < 1000 && after >= 1000 && customer.referredByCustomerId) {
+      const existing = (await tx.select({ id: referralRewards.id }).from(referralRewards)
+        .where(eq(referralRewards.referredCustomerId, customer.id)).limit(1))[0];
+      if (!existing) {
+        referralRewardCents = Math.floor(order.total * 0.04);
+        if (referralRewardCents > 0) {
+          await tx.update(customerAccounts).set({ balanceCents: sql`${customerAccounts.balanceCents} + ${referralRewardCents}` })
+            .where(eq(customerAccounts.id, customer.referredByCustomerId));
+          await tx.insert(referralRewards).values({ referrerCustomerId: customer.referredByCustomerId, referredCustomerId: customer.id, qualifyingOrderId: order.id, rewardCents: referralRewardCents });
+        }
+      }
+    }
+    return { spinsCreated, referralRewardCents };
+  });
 }
 
 export async function spendCustomerBalance(
@@ -922,6 +1018,7 @@ export async function updateOrderStatus(
           current[0].customerId,
           current[0].total
         );
+        await processConfirmedWalletTopup(current[0].id);
       }
     } catch {
       // Preserve status update for legacy malformed orders.

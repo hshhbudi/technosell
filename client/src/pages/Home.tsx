@@ -268,6 +268,16 @@ export default function Home() {
   const supplierCategoryOverridesQuery = trpc.supplier.publicCategories.useQuery(undefined, { staleTime: 60_000 });
 
   const customerQuery = trpc.customer.me.useQuery();
+  const rewardsQuery = trpc.customer.rewards.useQuery(undefined, { enabled: Boolean(customerQuery.data), staleTime: 15_000 });
+  const spinWheel = trpc.customer.spinWheel.useMutation({
+    onSuccess: async (result) => {
+      setActiveWheelSpinId(result.id);
+      await rewardsQuery.refetch();
+      setToast(`مبروك! ربحت خصم ${result.discountPercent}% على ${result.discountCategory}`);
+      setTimeout(() => setToast(""), 4200);
+    },
+    onError: (error) => { setToast(error.message); setTimeout(() => setToast(""), 3200); },
+  });
 
   const [active, setActive] =
     useState<StoreProduct["category"]>("التطبيقات");
@@ -279,6 +289,7 @@ export default function Home() {
   const [targetId, setTargetId] = useState("");
   const [quantity, setQuantity] = useState("");
   const [toast, setToast] = useState("");
+  const [activeWheelSpinId, setActiveWheelSpinId] = useState<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [trackingOpen, setTrackingOpen] = useState(false);
@@ -295,6 +306,7 @@ export default function Home() {
 
   const directTopup = trpc.customer.directTopup.useMutation({
     onSuccess: async () => {
+      setActiveWheelSpinId(null);
       setSelected(null);
       setTargetId("");
       setQuantity("");
@@ -589,6 +601,7 @@ export default function Home() {
       targetId: target,
       quantity: q,
       totalCents: computedTotal,
+      wheelSpinId: activeWheelSpinId ?? undefined,
     });
   };
   return (
@@ -673,6 +686,15 @@ export default function Home() {
           </div>
           <div className="raseed-promo-art" aria-hidden="true"><Package/><Sparkles/><CreditCard/></div>
         </section>
+
+        {customerQuery.data && rewardsQuery.data && (
+          <section className="raseed-rewards-card" aria-label="المكافآت والإحالة">
+            <div className="rewards-card-head"><div><span className="legacy-kicker">رصيد • مكافآتك</span><h2>مستوى {rewardsQuery.data.level}</h2><p>كل 5$ شحن مؤكد تمنحك لفة. خصم 8% نادر، والجوائز المعتادة 4% أو 6%.</p></div><Gift size={38}/></div>
+            <div className="rewards-progress"><span>التقدم للمستوى التالي</span><b>{(rewardsQuery.data.lifetimeTopupCents / 100).toFixed(2)}$ / {(rewardsQuery.data.nextLevelCents / 100).toFixed(2)}$</b><i><em style={{width:`${Math.min(100, rewardsQuery.data.lifetimeTopupCents / Math.max(1, rewardsQuery.data.nextLevelCents) * 100)}%`}} /></i></div>
+            <div className="rewards-actions"><button type="button" onClick={async () => { await navigator.clipboard?.writeText(`${window.location.origin}/?ref=${rewardsQuery.data?.referralCode}`); setToast("تم نسخ رابط الإحالة"); setTimeout(() => setToast(""), 2800); }}>نسخ رابط الإحالة</button><strong>كودك: {rewardsQuery.data.referralCode}</strong><span>إحالة مؤهلة: {rewardsQuery.data.referrals.length}</span></div>
+            {rewardsQuery.data.spins.some((spin) => spin.status === "available") && <button type="button" className="rewards-wheel-button" disabled={spinWheel.isPending} onClick={() => { const spin = rewardsQuery.data?.spins.find((item) => item.status === "available"); if (spin) spinWheel.mutate({ spinId: spin.id }); }}>{spinWheel.isPending ? "جاري تدوير العجلة..." : `أدر عجلة الحظ (${rewardsQuery.data.spins.filter((spin) => spin.status === "available").length} لفة)`}</button>}
+          </section>
+        )}
 
         <section className="legacy-category-row" id="category-links" aria-label="أقسام متجر رصيد">
   {([
