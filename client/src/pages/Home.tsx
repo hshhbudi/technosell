@@ -272,11 +272,13 @@ export default function Home() {
   const spinWheel = trpc.customer.spinWheel.useMutation({
     onSuccess: async (result) => {
       setActiveWheelSpinId(result.id);
+      setWheelResult({ discountPercent: result.discountPercent, discountCategory: result.discountCategory });
       await rewardsQuery.refetch();
+      window.setTimeout(() => setWheelSpinning(false), 1200);
       setToast(`مبروك! ربحت خصم ${result.discountPercent}% على ${result.discountCategory}`);
       setTimeout(() => setToast(""), 4200);
     },
-    onError: (error) => { setToast(error.message); setTimeout(() => setToast(""), 3200); },
+    onError: (error) => { setWheelSpinning(false); setToast(error.message); setTimeout(() => setToast(""), 3200); },
   });
 
   const [active, setActive] =
@@ -290,6 +292,10 @@ export default function Home() {
   const [quantity, setQuantity] = useState("");
   const [toast, setToast] = useState("");
   const [activeWheelSpinId, setActiveWheelSpinId] = useState<number | null>(null);
+  const [rewardsOpen, setRewardsOpen] = useState(false);
+  const [wheelSpinning, setWheelSpinning] = useState(false);
+  const [wheelRotation, setWheelRotation] = useState(0);
+  const [wheelResult, setWheelResult] = useState<{ discountPercent: number; discountCategory: string } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [trackingOpen, setTrackingOpen] = useState(false);
@@ -687,35 +693,6 @@ export default function Home() {
           <div className="raseed-promo-art" aria-hidden="true"><Package/><Sparkles/><CreditCard/></div>
         </section>
 
-        {customerQuery.data && rewardsQuery.data && (
-          <section id="rewards" className="raseed-rewards-card" aria-label="المكافآت والإحالة">
-            <div className="rewards-dashboard-head">
-              <div><span className="legacy-kicker">رصيد • برنامج المكافآت</span><h2>كل شحنة تقرّبك من مكافأة</h2><p>اشحن، ارفع مستواك، وشارك رابطك لتحصل على مزايا إضافية.</p></div>
-              <div className="rewards-dashboard-badge"><Gift size={21}/><span>مكافآتك</span></div>
-            </div>
-            <div className="rewards-dashboard-grid">
-              <article className="reward-panel reward-level-panel">
-                <div className="reward-panel-top"><span className="reward-panel-icon"><Sparkles size={18}/></span><small>مستواك الحالي</small></div>
-                <strong className="reward-level-name">{rewardsQuery.data.level}</strong>
-                <div className="rewards-progress"><span>التقدم للمستوى التالي</span><b>{(rewardsQuery.data.lifetimeTopupCents / 100).toFixed(2)}$ / {(rewardsQuery.data.nextLevelCents / 100).toFixed(2)}$</b><i><em style={{width:`${Math.min(100, rewardsQuery.data.lifetimeTopupCents / Math.max(1, rewardsQuery.data.nextLevelCents) * 100)}%`}} /></i></div>
-                <small className="reward-panel-note">يزداد مستواك مع إجمالي الشحن المؤكد</small>
-              </article>
-              <article className="reward-panel reward-referral-panel">
-                <div className="reward-panel-top"><span className="reward-panel-icon"><UserRound size={18}/></span><small>الإحالة</small><b>{rewardsQuery.data.referrals.length} مؤهلة</b></div>
-                <strong>ادعُ أصدقاءك إلى رصيد</strong>
-                <p>تحصل الإحالة على مكافأتها بعد أول شحن مؤهل.</p>
-                <div className="referral-code-row"><span>كودك: <b>{rewardsQuery.data.referralCode}</b></span><button type="button" onClick={async () => { await navigator.clipboard?.writeText(`${window.location.origin}/?ref=${rewardsQuery.data?.referralCode}`); setToast("تم نسخ رابط الإحالة"); setTimeout(() => setToast(""), 2800); }}>نسخ الرابط</button></div>
-              </article>
-              <article className="reward-panel reward-wheel-panel">
-                <div className="reward-panel-top"><span className="reward-panel-icon reward-wheel-icon"><Gift size={18}/></span><small>عجلة الحظ</small><b>{rewardsQuery.data.spins.filter((spin) => spin.status === "available").length} متاحة</b></div>
-                <strong>5$ شحن = لفة واحدة</strong>
-                <p>بعد كل 5$ شحن مؤكد تحصل على لفة. الخصم يطبق على التطبيقات أو الألعاب.</p>
-                {rewardsQuery.data.spins.some((spin) => spin.status === "available") ? <button type="button" className="rewards-wheel-button" disabled={spinWheel.isPending} onClick={() => { const spin = rewardsQuery.data?.spins.find((item) => item.status === "available"); if (spin) spinWheel.mutate({ spinId: spin.id }); }}>{spinWheel.isPending ? "جاري التدوير..." : "أدر العجلة الآن"}</button> : <span className="wheel-empty-state">لا توجد لفة جاهزة حاليًا</span>}
-              </article>
-            </div>
-          </section>
-        )}
-
         <section className="legacy-category-row" id="category-links" aria-label="أقسام متجر رصيد">
   {([
     {category:"التطبيقات",icon:<Grid2X2/>,title:"التطبيقات",hint:"شحن تطبيقات اللايف",kind:"apps"},
@@ -908,9 +885,37 @@ export default function Home() {
         <button type="button" onClick={() => document.getElementById("category-links")?.scrollIntoView({behavior:"smooth"})}><Package size={22}/><span>الأقسام</span></button>
         <button type="button" onClick={() => document.getElementById("catalog")?.scrollIntoView({behavior:"smooth"})}><Gamepad2 size={22}/><span>المنتجات</span></button>
         <button type="button" onClick={() => customerQuery.data ? setTrackingOpen(true) : setAuthOpen(true)}><ClipboardList size={22}/><span>تتبّع الطلبات</span></button>
-        <button type="button" onClick={() => customerQuery.data ? document.getElementById("rewards")?.scrollIntoView({behavior:"smooth", block:"center"}) : setAuthOpen(true)}><Gift size={22}/><span>مكافآت</span></button>
+        <button type="button" onClick={() => customerQuery.data ? setRewardsOpen(true) : setAuthOpen(true)}><Gift size={22}/><span>مكافآت</span></button>
         <button type="button" onClick={() => setAuthOpen(true)} title="تسجيل الدخول / إنشاء حساب"><UserRound size={22}/><span>تسجيل الدخول<br/>إنشاء حساب</span></button>
       </nav>
+
+      {rewardsOpen && rewardsQuery.data && (
+        <div className="rewards-page-backdrop" role="dialog" aria-modal="true" aria-label="قسم المكافآت">
+          <section className="rewards-page">
+            <button type="button" className="rewards-page-close" onClick={() => setRewardsOpen(false)} aria-label="إغلاق المكافآت"><X size={20}/></button>
+            <header className="rewards-page-header"><span className="legacy-kicker">رصيد • مكافآتك</span><h2>قسم المكافآت</h2><p>كل شحنة مؤكدة بقيمة 5$ تمنحك لفة واحدة في عجلة الحظ.</p></header>
+            <div className="rewards-page-grid">
+              <article className="rewards-wheel-box">
+                <div className="rewards-box-heading"><div><span>عجلة الحظ</span><strong>5$ = لفة واحدة</strong></div><b>{rewardsQuery.data.spins.filter((spin) => spin.status === "available").length} لفات متاحة</b></div>
+                <div className="rewards-wheel-stage">
+                  <span className="rewards-wheel-pointer" aria-hidden="true" />
+                  <div className={`rewards-wheel ${wheelSpinning ? "is-spinning" : ""}`} style={{ transform: `rotate(${wheelRotation}deg)` }}>
+                    <span className="wheel-label wheel-label-one">4%</span><span className="wheel-label wheel-label-two">6%</span><span className="wheel-label wheel-label-three">4%</span><span className="wheel-label wheel-label-four">6%</span><span className="wheel-label wheel-label-five">8%</span><span className="wheel-label wheel-label-six">6%</span>
+                    <div className="rewards-wheel-center"><Gift size={22}/><small>لفّ</small></div>
+                  </div>
+                </div>
+                <p className="rewards-wheel-caption">تدور العجلة بعد الشحن المؤكد، والخصم يستخدم مرة واحدة على القسم الذي يظهر لك.</p>
+                {wheelResult && <div className="wheel-result">آخر نتيجة: خصم {wheelResult.discountPercent}% على {wheelResult.discountCategory}</div>}
+                {rewardsQuery.data.spins.some((spin) => spin.status === "available") ? <button type="button" className="rewards-wheel-button rewards-spin-action" disabled={spinWheel.isPending || wheelSpinning} onClick={() => { const spin = rewardsQuery.data?.spins.find((item) => item.status === "available"); if (spin) { setWheelResult(null); setWheelSpinning(true); setWheelRotation((current) => current + 1800 + Math.floor(Math.random() * 360)); spinWheel.mutate({ spinId: spin.id }); } }}>{spinWheel.isPending || wheelSpinning ? "العجلة تدور..." : "أدر العجلة"}</button> : <span className="wheel-empty-state">اشحن 5$ إضافية لتحصل على لفة جديدة</span>}
+              </article>
+              <article className="rewards-referral-box"><div className="rewards-box-heading"><div><span>برنامج الإحالة</span><strong>شارك واربح</strong></div><b>{rewardsQuery.data.referrals.length} إحالات مؤهلة</b></div><p>أرسل رابطك لصديق. تُحتسب الإحالة بعد أول شحن مؤكد بقيمة 10$ أو أكثر.</p><div className="referral-large-code">{rewardsQuery.data.referralCode}</div><button type="button" onClick={async () => { await navigator.clipboard?.writeText(`${window.location.origin}/?ref=${rewardsQuery.data?.referralCode}`); setToast("تم نسخ رابط الإحالة"); setTimeout(() => setToast(""), 2800); }}>نسخ رابط الإحالة</button></article>
+            </div>
+            <section className="rewards-levels-box"><div className="rewards-box-heading"><div><span>مستويات رصيد</span><strong>تقدمك ومزاياك</strong></div><b>مستواك: {rewardsQuery.data.level}</b></div><div className="rewards-level-list">{[
+              ["برونزي", "bronze.svg", "البداية"], ["فضي", "silver.svg", "10$ شحن"], ["ذهبي", "gold.svg", "25$ شحن"], ["بلاتيني", "platinum.svg", "50$ شحن"], ["ماسي", "diamond.svg", "100$ شحن"],
+            ].map(([name, image, note]) => <div key={name} className={`rewards-level-card ${rewardsQuery.data?.level === name ? "current" : ""}`}><img src={`/rewards/${image}`} alt={`المستوى ${name}`}/><strong>{name}</strong><small>{note}</small>{rewardsQuery.data?.level === name && <em>مستواك</em>}</div>)}</div></section>
+          </section>
+        </div>
+      )}
 
       {selected && (
         <div className="legacy-modal-backdrop">
