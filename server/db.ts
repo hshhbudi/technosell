@@ -278,6 +278,19 @@ export async function getCustomerByReferralCode(code: string) {
   return rows[0];
 }
 
+export async function attachCustomerReferral(customerId: number, referrerCustomerId: number) {
+  const db = await getDb();
+  if (!db || customerId === referrerCustomerId) return false;
+  const result = await db.update(customerAccounts)
+    .set({ referredByCustomerId: referrerCustomerId })
+    .where(and(
+      eq(customerAccounts.id, customerId),
+      isNull(customerAccounts.referredByCustomerId),
+      eq(customerAccounts.lifetimeTopupCents, 0),
+    ));
+  return Number(result[0].affectedRows ?? 0) > 0;
+}
+
 export async function getCustomerRewards(customerId: number) {
   const db = await getDb();
   if (!db) return { spins: [], referrals: [] };
@@ -298,7 +311,7 @@ export async function spinAvailableWheel(customerId: number, spinId: number) {
     const spin = rows[0];
     if (!spin) return null;
     const roll = Math.random();
-    const discountPercent = roll < 0.05 ? 8 : roll < 0.55 ? 6 : 4;
+    const discountPercent = roll < 0.05 ? 6 : roll < 0.55 ? 4 : 2;
     const discountCategory = Math.random() < 0.5 ? "التطبيقات" : "الألعاب";
     await tx.update(wheelSpins).set({ discountPercent, discountCategory, status: "used", spunAt: new Date() })
       .where(and(eq(wheelSpins.id, spinId), eq(wheelSpins.status, "available")));

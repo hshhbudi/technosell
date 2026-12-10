@@ -53,7 +53,7 @@ export default function CustomerAuth({ onClose }: Props) {
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
       const credential = await signInWithPopup(firebaseAuth, provider);
-      firebaseLogin.mutate({ idToken: await credential.user.getIdToken() });
+      firebaseLogin.mutate({ idToken: await credential.user.getIdToken(), referralCode: form.referralCode || undefined });
     } catch (googleError) {
       const code = googleError && typeof googleError === "object" && "code" in googleError
         ? String((googleError as { code?: unknown }).code)

@@ -44,6 +44,7 @@ listProducts,
   getCustomerByEmail,
   getCustomerById,
   getCustomerByReferralCode,
+  attachCustomerReferral,
   getCustomerRewards,
   spinAvailableWheel,
   processConfirmedWalletTopup,
@@ -420,6 +421,7 @@ ${input.storeContext}`,
       .input(
         z.object({
           idToken: z.string().min(20).max(10_000),
+          referralCode: z.string().trim().max(24).optional(),
         })
       )
       .mutation(async ({ input, ctx }) => {
@@ -452,6 +454,9 @@ ${input.storeContext}`,
         }
 
         let customer = await getCustomerByEmail(email);
+        const referrer = input.referralCode
+          ? await getCustomerByReferralCode(input.referralCode)
+          : undefined;
 
         if (!customer) {
           customer = await createCustomer({
@@ -466,7 +471,11 @@ ${input.storeContext}`,
             takaId: null,
             bigoId: null,
             balanceCents: 0,
+            referredByCustomerId: referrer?.id ?? null,
           });
+        } else if (!customer.referredByCustomerId && customer.lifetimeTopupCents === 0 && referrer) {
+          await attachCustomerReferral(customer.id, referrer.id);
+          customer = (await getCustomerById(customer.id)) ?? customer;
         }
 
         await setCustomerCookie(ctx.res, customer.id);

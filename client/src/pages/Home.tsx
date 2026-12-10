@@ -900,7 +900,7 @@ export default function Home() {
                 <div className="rewards-wheel-stage">
                   <span className="rewards-wheel-pointer" aria-hidden="true" />
                   <div className={`rewards-wheel ${wheelSpinning ? "is-spinning" : ""}`} style={{ transform: `rotate(${wheelRotation}deg)` }}>
-                    <span className="wheel-label wheel-label-one">4%</span><span className="wheel-label wheel-label-two">6%</span><span className="wheel-label wheel-label-three">4%</span><span className="wheel-label wheel-label-four">6%</span><span className="wheel-label wheel-label-five">8%</span><span className="wheel-label wheel-label-six">6%</span>
+                    <span className="wheel-label wheel-label-one">2%</span><span className="wheel-label wheel-label-two">4%</span><span className="wheel-label wheel-label-three">2%</span><span className="wheel-label wheel-label-four">6%</span><span className="wheel-label wheel-label-five">2%</span><span className="wheel-label wheel-label-six">4%</span><span className="wheel-label wheel-label-seven">2%</span><span className="wheel-label wheel-label-eight">4%</span>
                     <div className="rewards-wheel-center"><Gift size={22}/><small>لفّ</small></div>
                   </div>
                 </div>
@@ -1118,7 +1118,7 @@ export default function Home() {
         .theme-light .app-directory-action{background:linear-gradient(90deg,#164b7a,#1baabd);color:#fff}
         .theme-light .app-directory-back{border-color:#c9dbea;background:#fff;color:#22527a}
         .theme-light .app-section-count{color:#6b7f99}
-        @media(max-width:850px){.app-directory{grid-template-columns:1fr}}
+        @media(max-width:850px){.app-directory{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(max-width:650px){.app-directory{gap:10px;margin:12px 0 20px}.app-directory-card{padding:10px;border-radius:15px;gap:9px}.app-directory-main{grid-template-columns:54px minmax(0,1fr) 18px;gap:9px}.app-directory-art{height:54px;border-radius:12px}.app-directory-card strong{font-size:14px}.app-package-strip{gap:4px}.app-package-mini{padding:4px 2px}.app-package-art{height:34px}.app-package-mini small{font-size:8px}}
                 .raseed-assistant-root{position:fixed;right:16px;bottom:92px;left:auto;top:auto;z-index:90;font-family:Tahoma,"Segoe UI",Arial,sans-serif}
         .raseed-assistant-launcher{display:flex;align-items:center;gap:9px;padding:13px 17px;border-radius:999px;background:#19b8d2;color:#07152d;font-weight:800;box-shadow:0 8px 28px #0005}
