@@ -689,10 +689,30 @@ export default function Home() {
 
         {customerQuery.data && rewardsQuery.data && (
           <section className="raseed-rewards-card" aria-label="المكافآت والإحالة">
-            <div className="rewards-card-head"><div><span className="legacy-kicker">رصيد • مكافآتك</span><h2>مستوى {rewardsQuery.data.level}</h2><p>كل 5$ شحن مؤكد تمنحك لفة. خصم 8% نادر، والجوائز المعتادة 4% أو 6%.</p></div><Gift size={38}/></div>
-            <div className="rewards-progress"><span>التقدم للمستوى التالي</span><b>{(rewardsQuery.data.lifetimeTopupCents / 100).toFixed(2)}$ / {(rewardsQuery.data.nextLevelCents / 100).toFixed(2)}$</b><i><em style={{width:`${Math.min(100, rewardsQuery.data.lifetimeTopupCents / Math.max(1, rewardsQuery.data.nextLevelCents) * 100)}%`}} /></i></div>
-            <div className="rewards-actions"><button type="button" onClick={async () => { await navigator.clipboard?.writeText(`${window.location.origin}/?ref=${rewardsQuery.data?.referralCode}`); setToast("تم نسخ رابط الإحالة"); setTimeout(() => setToast(""), 2800); }}>نسخ رابط الإحالة</button><strong>كودك: {rewardsQuery.data.referralCode}</strong><span>إحالة مؤهلة: {rewardsQuery.data.referrals.length}</span></div>
-            {rewardsQuery.data.spins.some((spin) => spin.status === "available") && <button type="button" className="rewards-wheel-button" disabled={spinWheel.isPending} onClick={() => { const spin = rewardsQuery.data?.spins.find((item) => item.status === "available"); if (spin) spinWheel.mutate({ spinId: spin.id }); }}>{spinWheel.isPending ? "جاري تدوير العجلة..." : `أدر عجلة الحظ (${rewardsQuery.data.spins.filter((spin) => spin.status === "available").length} لفة)`}</button>}
+            <div className="rewards-dashboard-head">
+              <div><span className="legacy-kicker">رصيد • برنامج المكافآت</span><h2>كل شحنة تقرّبك من مكافأة</h2><p>اشحن، ارفع مستواك، وشارك رابطك لتحصل على مزايا إضافية.</p></div>
+              <div className="rewards-dashboard-badge"><Gift size={21}/><span>مكافآتك</span></div>
+            </div>
+            <div className="rewards-dashboard-grid">
+              <article className="reward-panel reward-level-panel">
+                <div className="reward-panel-top"><span className="reward-panel-icon"><Sparkles size={18}/></span><small>مستواك الحالي</small></div>
+                <strong className="reward-level-name">{rewardsQuery.data.level}</strong>
+                <div className="rewards-progress"><span>التقدم للمستوى التالي</span><b>{(rewardsQuery.data.lifetimeTopupCents / 100).toFixed(2)}$ / {(rewardsQuery.data.nextLevelCents / 100).toFixed(2)}$</b><i><em style={{width:`${Math.min(100, rewardsQuery.data.lifetimeTopupCents / Math.max(1, rewardsQuery.data.nextLevelCents) * 100)}%`}} /></i></div>
+                <small className="reward-panel-note">يزداد مستواك مع إجمالي الشحن المؤكد</small>
+              </article>
+              <article className="reward-panel reward-referral-panel">
+                <div className="reward-panel-top"><span className="reward-panel-icon"><UserRound size={18}/></span><small>الإحالة</small><b>{rewardsQuery.data.referrals.length} مؤهلة</b></div>
+                <strong>ادعُ أصدقاءك إلى رصيد</strong>
+                <p>تحصل الإحالة على مكافأتها بعد أول شحن مؤهل.</p>
+                <div className="referral-code-row"><span>كودك: <b>{rewardsQuery.data.referralCode}</b></span><button type="button" onClick={async () => { await navigator.clipboard?.writeText(`${window.location.origin}/?ref=${rewardsQuery.data?.referralCode}`); setToast("تم نسخ رابط الإحالة"); setTimeout(() => setToast(""), 2800); }}>نسخ الرابط</button></div>
+              </article>
+              <article className="reward-panel reward-wheel-panel">
+                <div className="reward-panel-top"><span className="reward-panel-icon reward-wheel-icon"><Gift size={18}/></span><small>عجلة الحظ</small><b>{rewardsQuery.data.spins.filter((spin) => spin.status === "available").length} متاحة</b></div>
+                <strong>لفة بعد كل 5$ شحن</strong>
+                <p>خصومات على التطبيقات أو الألعاب، وخصم 8% يظهر نادرًا.</p>
+                {rewardsQuery.data.spins.some((spin) => spin.status === "available") ? <button type="button" className="rewards-wheel-button" disabled={spinWheel.isPending} onClick={() => { const spin = rewardsQuery.data?.spins.find((item) => item.status === "available"); if (spin) spinWheel.mutate({ spinId: spin.id }); }}>{spinWheel.isPending ? "جاري التدوير..." : "أدر العجلة الآن"}</button> : <span className="wheel-empty-state">لا توجد لفة جاهزة حاليًا</span>}
+              </article>
+            </div>
           </section>
         )}
 
