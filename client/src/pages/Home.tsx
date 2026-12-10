@@ -688,7 +688,7 @@ export default function Home() {
         </section>
 
         {customerQuery.data && rewardsQuery.data && (
-          <section className="raseed-rewards-card" aria-label="المكافآت والإحالة">
+          <section id="rewards" className="raseed-rewards-card" aria-label="المكافآت والإحالة">
             <div className="rewards-dashboard-head">
               <div><span className="legacy-kicker">رصيد • برنامج المكافآت</span><h2>كل شحنة تقرّبك من مكافأة</h2><p>اشحن، ارفع مستواك، وشارك رابطك لتحصل على مزايا إضافية.</p></div>
               <div className="rewards-dashboard-badge"><Gift size={21}/><span>مكافآتك</span></div>
@@ -708,8 +708,8 @@ export default function Home() {
               </article>
               <article className="reward-panel reward-wheel-panel">
                 <div className="reward-panel-top"><span className="reward-panel-icon reward-wheel-icon"><Gift size={18}/></span><small>عجلة الحظ</small><b>{rewardsQuery.data.spins.filter((spin) => spin.status === "available").length} متاحة</b></div>
-                <strong>لفة بعد كل 5$ شحن</strong>
-                <p>خصومات على التطبيقات أو الألعاب، وخصم 8% يظهر نادرًا.</p>
+                <strong>5$ شحن = لفة واحدة</strong>
+                <p>بعد كل 5$ شحن مؤكد تحصل على لفة. الخصم يطبق على التطبيقات أو الألعاب.</p>
                 {rewardsQuery.data.spins.some((spin) => spin.status === "available") ? <button type="button" className="rewards-wheel-button" disabled={spinWheel.isPending} onClick={() => { const spin = rewardsQuery.data?.spins.find((item) => item.status === "available"); if (spin) spinWheel.mutate({ spinId: spin.id }); }}>{spinWheel.isPending ? "جاري التدوير..." : "أدر العجلة الآن"}</button> : <span className="wheel-empty-state">لا توجد لفة جاهزة حاليًا</span>}
               </article>
             </div>
@@ -908,6 +908,7 @@ export default function Home() {
         <button type="button" onClick={() => document.getElementById("category-links")?.scrollIntoView({behavior:"smooth"})}><Package size={22}/><span>الأقسام</span></button>
         <button type="button" onClick={() => document.getElementById("catalog")?.scrollIntoView({behavior:"smooth"})}><Gamepad2 size={22}/><span>المنتجات</span></button>
         <button type="button" onClick={() => customerQuery.data ? setTrackingOpen(true) : setAuthOpen(true)}><ClipboardList size={22}/><span>تتبّع الطلبات</span></button>
+        <button type="button" onClick={() => customerQuery.data ? document.getElementById("rewards")?.scrollIntoView({behavior:"smooth", block:"center"}) : setAuthOpen(true)}><Gift size={22}/><span>مكافآت</span></button>
         <button type="button" onClick={() => setAuthOpen(true)} title="تسجيل الدخول / إنشاء حساب"><UserRound size={22}/><span>تسجيل الدخول<br/>إنشاء حساب</span></button>
       </nav>
 
