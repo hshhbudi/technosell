@@ -883,10 +883,9 @@ export default function Home() {
       <nav className="pearl-bottom-nav" aria-label="التنقل السفلي">
         <button className="active" type="button" onClick={() => window.scrollTo({top:0,behavior:"smooth"})}><HomeIcon size={22}/><span>الرئيسية</span></button>
         <button type="button" onClick={() => document.getElementById("category-links")?.scrollIntoView({behavior:"smooth"})}><Package size={22}/><span>الأقسام</span></button>
-        <button type="button" onClick={() => document.getElementById("catalog")?.scrollIntoView({behavior:"smooth"})}><Gamepad2 size={22}/><span>المنتجات</span></button>
         <button type="button" onClick={() => customerQuery.data ? setTrackingOpen(true) : setAuthOpen(true)}><ClipboardList size={22}/><span>تتبّع الطلبات</span></button>
         <button type="button" onClick={() => customerQuery.data ? setRewardsOpen(true) : setAuthOpen(true)}><Gift size={22}/><span>مكافآت</span></button>
-        <button type="button" onClick={() => setAuthOpen(true)} title="تسجيل الدخول / إنشاء حساب"><UserRound size={22}/><span>تسجيل الدخول<br/>إنشاء حساب</span></button>
+        <button type="button" onClick={() => setAuthOpen(true)} title="تسجيل الدخول / إنشاء حساب"><UserRound size={22}/><span>{customerQuery.data ? "حسابي" : "تسجيل الدخول"}</span></button>
       </nav>
 
       {rewardsOpen && rewardsQuery.data && (
