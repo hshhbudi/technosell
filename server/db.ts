@@ -248,6 +248,21 @@ export async function getCustomerById(id: number) {
   return result[0];
 }
 
+export async function listCustomerBalances() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db.select({
+    id: customerAccounts.id,
+    displayName: customerAccounts.displayName,
+    email: customerAccounts.email,
+    phone: customerAccounts.phone,
+    balanceCents: customerAccounts.balanceCents,
+    lifetimeTopupCents: customerAccounts.lifetimeTopupCents,
+    createdAt: customerAccounts.createdAt,
+  }).from(customerAccounts).orderBy(desc(customerAccounts.createdAt));
+}
+
 export async function createCustomer(input: InsertCustomerAccount) {
   const db = await getDb();
   if (!db) throw new Error("Database is not available");
@@ -415,6 +430,29 @@ export async function addCustomerBalance(
     })
     .where(eq(customerAccounts.id, customerId));
 
+  return getCustomerById(customerId);
+}
+
+export async function adjustCustomerBalance(customerId: number, deltaCents: number) {
+  if (!Number.isInteger(deltaCents) || deltaCents === 0) {
+    throw new Error("Invalid balance adjustment");
+  }
+
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+
+  const conditions = [eq(customerAccounts.id, customerId)];
+  if (deltaCents < 0) {
+    conditions.push(gte(customerAccounts.balanceCents, Math.abs(deltaCents)));
+  }
+
+  const result = await db.update(customerAccounts).set({
+    balanceCents: sql`${customerAccounts.balanceCents} + ${deltaCents}`,
+  }).where(and(...conditions));
+
+  if (Number(result[0].affectedRows ?? 0) === 0) {
+    throw new Error(deltaCents < 0 ? "لا يمكن إنقاص مبلغ أكبر من رصيد العميل" : "العميل غير موجود");
+  }
   return getCustomerById(customerId);
 }
 

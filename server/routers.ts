@@ -12,6 +12,7 @@ import {
 
 import {
   addCustomerBalance,
+  adjustCustomerBalance,
   claimFirstAdmin,
   createOrder,
   createProduct,
@@ -43,6 +44,7 @@ listProducts,
   createCustomer,
   getCustomerByEmail,
   getCustomerById,
+  listCustomerBalances,
   getCustomerByReferralCode,
   attachCustomerReferral,
   getCustomerRewards,
@@ -1123,6 +1125,7 @@ sync: adminProcedure.input(z.object({
 }),
 
 customers: router({
+  list: adminProcedure.query(() => listCustomerBalances()),
   addBalance: adminProcedure
     .input(
       z.object({
@@ -1133,6 +1136,15 @@ customers: router({
     .mutation(async ({ input }) => {
       await addCustomerBalance(input.customerId, input.amountCents);
       return { success: true };
+    }),
+  adjustBalance: adminProcedure
+    .input(z.object({
+      customerId: z.number().int().positive(),
+      deltaCents: z.number().int().refine(value => value !== 0, "أدخل مبلغًا غير صفري"),
+    }))
+    .mutation(async ({ input }) => {
+      const customer = await adjustCustomerBalance(input.customerId, input.deltaCents);
+      return { success: true, balanceCents: customer?.balanceCents ?? 0 };
     }),
 }),
 }),
