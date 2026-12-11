@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import {
   ChevronLeft,
   Gamepad2,
@@ -30,8 +30,6 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
-import CustomerAuth from "@/components/CustomerAuth";
-import CustomerOrderTracking from "@/components/CustomerOrderTracking";
 import ProductArtwork from "@/components/ProductArtwork";
 import {
   appPointPriceCents,
@@ -41,6 +39,9 @@ import {
   formatPointPrice,
   formatPoints,
 } from "@shared/points";
+
+const CustomerAuth = lazy(() => import("@/components/CustomerAuth"));
+const CustomerOrderTracking = lazy(() => import("@/components/CustomerOrderTracking"));
 
 type StoreProduct = {
   id: number;
@@ -1038,16 +1039,18 @@ export default function Home() {
         </div>
       )}
 
-      {trackingOpen && <CustomerOrderTracking onClose={() => setTrackingOpen(false)} />}
+      {trackingOpen && <Suspense fallback={null}><CustomerOrderTracking onClose={() => setTrackingOpen(false)} /></Suspense>}
 
       {authOpen && (
-        <CustomerAuth
-          onClose={() => setAuthOpen(false)}
-          onSuccess={async () => {
-            setAuthOpen(false);
-            await customerQuery.refetch();
-          }}
-        />
+        <Suspense fallback={null}>
+          <CustomerAuth
+            onClose={() => setAuthOpen(false)}
+            onSuccess={async () => {
+              setAuthOpen(false);
+              await customerQuery.refetch();
+            }}
+          />
+        </Suspense>
       )}
 
       {toast && <div className="legacy-toast">{toast}</div>}
