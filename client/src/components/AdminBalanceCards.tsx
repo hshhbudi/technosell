@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Ban, Copy, Download, RefreshCw, TicketPercent } from "lucide-react";
+import { createPortal } from "react-dom";
+import { Ban, Copy, Download, Printer, RefreshCw, TicketPercent } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 
 const money = (cents: number) => `$ ${(cents / 100).toFixed(2)}`;
@@ -16,6 +17,75 @@ type GeneratedBatch = {
   quantity: number;
   codes: string[];
 };
+
+const PREVIEW_LIMIT = 8;
+const CARDS_PER_SHEET = 8; // 2 columns × 4 rows on A4
+
+function CardFront({ amountCents }: { amountCents: number }) {
+  return (
+    <div className="raseed-card-face">
+      <img
+        src={`/cards/raseed-front-${amountCents / 100}.svg`}
+        alt={`وجه بطاقة رصيد بقيمة ${amountCents / 100} دولار`}
+      />
+    </div>
+  );
+}
+
+function CardBack({ code }: { code: string }) {
+  return (
+    <div className="raseed-card-face">
+      <img src="/cards/raseed-back.svg" alt="ظهر بطاقة رصيد" />
+      <span className="raseed-card-code" dir="ltr">
+        {code}
+      </span>
+    </div>
+  );
+}
+
+function chunk<T>(items: T[], size: number): T[][] {
+  const pages: T[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    pages.push(items.slice(i, i + size));
+  }
+  return pages;
+}
+
+/** Mirror each row so backs align with fronts on long-edge duplex flip. */
+function mirrorRows(codes: string[]): (string | null)[] {
+  const mirrored: (string | null)[] = [];
+  for (let i = 0; i < codes.length; i += 2) {
+    mirrored.push(codes[i + 1] ?? null, codes[i]);
+  }
+  return mirrored;
+}
+
+function CardsPrintArea({ batch }: { batch: GeneratedBatch }) {
+  const sheets = chunk(batch.codes, CARDS_PER_SHEET);
+  return createPortal(
+    <div className="cards-print-area" aria-hidden="true">
+      {sheets.map((sheet, sheetIndex) => (
+        <div key={sheetIndex}>
+          <div className="cards-print-page">
+            {sheet.map((code) => (
+              <CardFront key={`front-${code}`} amountCents={batch.amountCents} />
+            ))}
+          </div>
+          <div className="cards-print-page">
+            {mirrorRows(sheet).map((code, i) =>
+              code ? (
+                <CardBack key={`back-${code}`} code={code} />
+              ) : (
+                <div key={`blank-${i}`} className="raseed-card-face cards-print-blank" />
+              )
+            )}
+          </div>
+        </div>
+      ))}
+    </div>,
+    document.body
+  );
+}
 
 export default function AdminBalanceCards() {
   const utils = trpc.useUtils();
@@ -187,6 +257,27 @@ export default function AdminBalanceCards() {
             </b>
             <span>تظهر مرة واحدة فقط</span>
           </div>
+          <p className="admin-cards-print-hint">
+            الأكواد تظهر مرة واحدة فقط — اطبع البطاقات أو نزّل CSV قبل إغلاق
+            هذه الشاشة. للطباعة على الوجهين اختر «قلب على الحافة الطويلة»
+            (Long-edge flip) ومقاس A4، وستخرج كل بطاقة بمقاسها الحقيقي
+            85.6×54 مم.
+          </p>
+          <div className="admin-cards-preview">
+            {generated.codes.slice(0, PREVIEW_LIMIT).map((code) => (
+              <figure className="admin-cards-preview-item" key={code}>
+                <CardFront amountCents={generated.amountCents} />
+                <CardBack code={code} />
+                <figcaption dir="ltr">{code}</figcaption>
+              </figure>
+            ))}
+          </div>
+          {generated.codes.length > PREVIEW_LIMIT && (
+            <p className="admin-cards-preview-more">
+              تُعرض أول {PREVIEW_LIMIT} بطاقات للمعاينة، وستُطبع البطاقات الـ
+              {generated.codes.length} كلها.
+            </p>
+          )}
           <textarea
             readOnly
             dir="ltr"
@@ -195,10 +286,17 @@ export default function AdminBalanceCards() {
             aria-label="أكواد البطاقات المولدة"
           />
           <div className="admin-cards-generated-actions">
+            <button
+              className="primary-btn"
+              type="button"
+              onClick={() => window.print()}
+            >
+              <Printer size={15} /> طباعة البطاقات / حفظ PDF
+            </button>
             <button className="secondary-btn" type="button" onClick={copyCodes}>
               <Copy size={15} /> نسخ الأكواد
             </button>
-            <button className="primary-btn" type="button" onClick={downloadCsv}>
+            <button className="secondary-btn" type="button" onClick={downloadCsv}>
               <Download size={15} /> تنزيل CSV للطباعة
             </button>
             <button
@@ -332,6 +430,7 @@ export default function AdminBalanceCards() {
           ))}
         </div>
       )}
+      {generated && <CardsPrintArea batch={generated} />}
     </section>
   );
 }

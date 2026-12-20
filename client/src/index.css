@@ -3431,3 +3431,25 @@ html.raseed-light .card-redeem-head svg{color:#0891b2}
   .admin-shell .admin-quick-grid-5{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .admin-shell .admin-quick-grid-5 .admin-quick-cards{grid-column:1/-1;flex-direction:row!important;justify-content:center;min-height:76px!important}
 }
+
+/* ===== Generated balance cards: on-card preview + print sheets ===== */
+.admin-shell .admin-cards-print-hint{margin:0 0 12px;font-size:12.5px;line-height:1.8;color:var(--ow-muted)}
+.admin-shell .admin-cards-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px;margin-bottom:12px}
+.admin-shell .admin-cards-preview-item{margin:0;display:grid;gap:8px}
+.admin-shell .admin-cards-preview-item figcaption{text-align:center;font-family:monospace;font-weight:800;letter-spacing:1px;color:var(--ow-muted);font-size:13px}
+.admin-shell .admin-cards-preview-more{margin:0 0 12px;font-size:12.5px;color:var(--ow-muted)}
+.raseed-card-face{position:relative;aspect-ratio:85.6/54;border-radius:4.5% / 7%;overflow:hidden;container-type:inline-size;background:#071426;box-shadow:0 10px 28px rgba(2,10,24,.35);print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.raseed-card-face>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* Code sits over the scratch panel printed on the back artwork
+   (panel spans ~13.6%–86.4% × ~31.6%–52.3% of the trimmed card). */
+.admin-shell .panel .raseed-card-code,.cards-print-area .raseed-card-code{position:absolute;left:13.6%;top:31.6%;width:72.8%;height:20.7%;display:flex;align-items:center;justify-content:center;border-radius:2.2cqw;background:linear-gradient(160deg,#f4f7fa 0%,#cfd8e2 45%,#eef2f6 70%,#bcc8d4 100%);color:#16283d!important;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:800;font-size:6.1cqw;letter-spacing:.04em;white-space:nowrap}
+.cards-print-area{display:none}
+@media print{
+  @page{size:A4;margin:10mm}
+  body>*:not(.cards-print-area){display:none!important}
+  .cards-print-area{display:block!important}
+  .cards-print-page{display:grid;grid-template-columns:repeat(2,85.6mm);grid-auto-rows:54mm;gap:6mm;justify-content:center;align-content:start;page-break-after:always;break-after:page}
+  .cards-print-area>div:last-child>.cards-print-page:last-child{page-break-after:auto;break-after:auto}
+  .cards-print-page .raseed-card-face{width:85.6mm;height:54mm;aspect-ratio:auto;border-radius:3mm;box-shadow:none;outline:.2mm dashed #9db4c6;outline-offset:1.2mm}
+  .cards-print-blank{background:transparent;outline:none!important}
+}
