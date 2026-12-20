@@ -653,8 +653,9 @@ export default function Home() {
       .slice(0, 24);
   }, [products, heroQuery]);
 
-  // الأكثر شعبية: أرخص باقة متاحة لكل لعبة/تطبيق، حتى يكون «يبدأ من» دقيقًا
-  const popularProducts = useMemo(() => {
+  // الأكثر شعبية: أرخص باقة متاحة لكل لعبة/تطبيق، حتى يكون «يبدأ من» دقيقًا.
+  // الألعاب والتطبيقات منفصلة تمامًا: كل قسم يعرض نوعه فقط ولا يخلطهما.
+  const { popularGames, popularApps } = useMemo(() => {
     const pick = (category: StoreProduct["category"], limit: number) => {
       const cheapest = new Map<string, StoreProduct>();
       for (const product of products) {
@@ -665,9 +666,7 @@ export default function Home() {
       }
       return [...cheapest.values()].slice(0, limit);
     };
-    const games = pick("الألعاب", 4);
-    const apps = pick("التطبيقات", 4);
-    return games.flatMap((game, index) => (apps[index] ? [game, apps[index]] : [game]));
+    return { popularGames: pick("الألعاب", 4), popularApps: pick("التطبيقات", 4) };
   }, [products]);
 
   const renderProductCard = (p: StoreProduct, startingPrice = false) => (
@@ -881,19 +880,41 @@ export default function Home() {
   </button>
 </section>
 
-        {!heroQuery.trim() && (catalogLoading || popularProducts.length > 0) && (
-          <section className="store-section store-popular" aria-label="الأكثر شعبية من الألعاب والتطبيقات">
+        {!heroQuery.trim() && (catalogLoading || popularGames.length > 0 || popularApps.length > 0) && (
+          <section className="store-section store-popular" aria-label="الأكثر شعبية">
             <div className="store-section-head">
               <div>
                 <h2 className="store-popular-title"><Flame size={24} aria-hidden="true" /> الأكثر شعبية</h2>
               </div>
-              <button type="button" className="store-clear-link" onClick={() => document.getElementById("catalog")?.scrollIntoView({behavior:"smooth"})}>
-                عرض الكل <ChevronLeft size={15}/>
-              </button>
             </div>
-            {catalogLoading
-              ? renderCatalogSkeleton("جارٍ تحميل المنتجات...")
-              : <div className="legacy-grid">{popularProducts.map((p) => renderProductCard(p, true))}</div>}
+            {catalogLoading ? (
+              renderCatalogSkeleton("جارٍ تحميل المنتجات...")
+            ) : (
+              <>
+                {popularGames.length > 0 && (
+                  <div className="store-popular-group" aria-label="ألعاب شعبية">
+                    <div className="store-popular-subhead">
+                      <h3><Gamepad2 size={19} aria-hidden="true" /> ألعاب شعبية</h3>
+                      <button type="button" className="store-clear-link" onClick={() => { selectCategory("الألعاب"); document.getElementById("catalog")?.scrollIntoView({behavior:"smooth"}); }}>
+                        كل الألعاب <ChevronLeft size={15}/>
+                      </button>
+                    </div>
+                    <div className="legacy-grid">{popularGames.map((p) => renderProductCard(p, true))}</div>
+                  </div>
+                )}
+                {popularApps.length > 0 && (
+                  <div className="store-popular-group" aria-label="تطبيقات شعبية">
+                    <div className="store-popular-subhead">
+                      <h3><Smartphone size={19} aria-hidden="true" /> تطبيقات شعبية</h3>
+                      <button type="button" className="store-clear-link" onClick={() => { selectCategory("التطبيقات"); document.getElementById("catalog")?.scrollIntoView({behavior:"smooth"}); }}>
+                        كل التطبيقات <ChevronLeft size={15}/>
+                      </button>
+                    </div>
+                    <div className="legacy-grid">{popularApps.map((p) => renderProductCard(p, true))}</div>
+                  </div>
+                )}
+              </>
+            )}
           </section>
         )}
 

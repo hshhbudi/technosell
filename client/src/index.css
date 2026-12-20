@@ -2924,3 +2924,47 @@
   .legacy-store:not(.theme-light) .legacy-actions>button.raseed-header-account span,
   .legacy-store:not(.theme-light) .legacy-actions>button.raseed-header-account>svg:last-child{display:none !important}
 }
+
+/* --- Fix batch: popular split + live visual defects --- */
+/* Popular games/apps are separate groups, never interleaved. */
+.store-popular-group + .store-popular-group{margin-top:26px}
+.store-popular-subhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.store-popular-subhead h3{display:flex;align-items:center;gap:8px;margin:0;font-size:17px;font-weight:950;color:#fff}
+.store-popular-subhead h3 svg{color:var(--rs-cyan)}
+.legacy-store.theme-light .store-popular-subhead h3{color:#0b1c33}
+
+/* Availability badge: legacy `.legacy-card-art span` pinned it left+bottom,
+   stretching the pill across the whole artwork. Pin it to one corner only. */
+.legacy-store .legacy-card-art .store-stock-badge{
+  position:absolute !important;top:10px !important;bottom:auto !important;
+  inset-inline-start:10px !important;inset-inline-end:auto !important;left:auto !important;right:auto !important;
+  width:max-content !important;max-width:calc(100% - 20px);height:auto !important;
+  padding:4px 10px !important;font-size:10px !important;letter-spacing:0 !important;
+  line-height:1.5;white-space:nowrap;z-index:4;
+}
+
+/* Header account button: legacy fixed 42px action-button sizing clipped the
+   "مرحباً بك" label. Let it size to its content on desktop/tablet. */
+.legacy-store .legacy-actions > button.raseed-header-account{
+  width:auto !important;height:auto !important;min-height:44px;min-width:0 !important;
+  padding:10px 18px !important;flex:none;white-space:nowrap;overflow:visible;
+}
+.legacy-store .legacy-actions > button.raseed-header-account span{
+  display:inline !important;white-space:nowrap;
+}
+@media(max-width:800px){
+  /* Mobile keeps the circular icon-only account button. */
+  .legacy-store .legacy-actions > button.raseed-header-account{
+    width:42px !important;height:42px !important;min-width:42px !important;min-height:42px;
+    padding:0 !important;border-radius:50% !important;
+  }
+  .legacy-store .legacy-actions > button.raseed-header-account span,
+  .legacy-store .legacy-actions > button.raseed-header-account > svg:last-child{display:none !important}
+  /* Category row adapts to however many tiles are visible (empty categories
+     are hidden), so a missing tile never leaves an empty grid slot. */
+  .legacy-store:not(.theme-light) .legacy-category-row,
+  .legacy-store.theme-light .legacy-category-row{
+    display:grid !important;
+    grid-template-columns:repeat(auto-fit,minmax(62px,1fr)) !important;
+  }
+}
