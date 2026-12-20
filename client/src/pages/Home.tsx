@@ -304,9 +304,24 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [trackingOpen, setTrackingOpen] = useState(false);
-  // التصميم الداكن الفاخر والتقني هو المظهر الافتراضي للمتجر.
-  // يبقى التبديل إلى الوضع الفاتح متاحًا من إعدادات المظهر.
-  const [lightMode, setLightMode] = useState(false);
+  // التصميم الداكن هو الافتراضي لأول زيارة، واختيار الوضع النهاري
+  // يُحفظ في المتصفح حتى يبقى بعد تحديث الصفحة.
+  const [lightMode, setLightMode] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("raseed-theme") === "light";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem("raseed-theme", lightMode ? "light" : "dark");
+    } catch {
+      // التخزين غير متاح (وضع خاص)؛ يبقى الاختيار للجلسة الحالية فقط.
+    }
+    document.documentElement.classList.toggle("raseed-light", lightMode);
+    return () => document.documentElement.classList.remove("raseed-light");
+  }, [lightMode]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [assistantDraft, setAssistantDraft] = useState("");

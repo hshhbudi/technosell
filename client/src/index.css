@@ -2968,3 +2968,201 @@
     grid-template-columns:repeat(auto-fit,minmax(62px,1fr)) !important;
   }
 }
+
+/* =====================================================================
+   Light mode (الوضع النهاري) — full adaptation of the navy/cyan/gold
+   identity. The redesign layout rules were scoped to
+   :not(.theme-light), so light mode fell back to legacy layers that
+   hid header buttons (`.theme-light .legacy-actions>button{display:none}`
+   with a whitelist missing .store-theme-toggle/.raseed-header-account),
+   squeezed the wallet card, and kept header/nav dark. This block
+   mirrors the dark layout with light surfaces and darker gold so
+   prices pass contrast on white.
+   ===================================================================== */
+.legacy-store.theme-light{
+  --rs-gold:#8a5c00;--rs-gold2:#a87408;
+  --rs-cyan:#0891b2;--rs-cyan2:#0e7490;
+}
+/* Header: white, controls always visible */
+.legacy-store.theme-light .legacy-header{
+  direction:rtl !important;background:rgba(255,255,255,.94) !important;
+  border-bottom:1px solid rgba(30,80,130,.16) !important;
+  box-shadow:0 10px 30px rgba(20,60,110,.08) !important;
+}
+.legacy-store.theme-light .raseed-wordmark>b{color:#0b1c33 !important;background:none !important;-webkit-text-fill-color:#0b1c33}
+.legacy-store.theme-light .raseed-wordmark small{color:#0891b2 !important}
+.legacy-store.theme-light .raseed-logo-image{filter:drop-shadow(0 4px 10px rgba(8,145,178,.35))}
+.legacy-store.theme-light .legacy-header nav button{color:#41597a !important}
+.legacy-store.theme-light .legacy-header nav button:hover{color:#0b1c33 !important;background:rgba(8,145,178,.1) !important}
+.legacy-store.theme-light .legacy-actions{
+  display:flex !important;align-items:center !important;gap:8px !important;
+  margin-inline-start:auto !important;flex:none !important;width:auto !important;flex-wrap:nowrap !important;
+}
+.legacy-store.theme-light .legacy-actions>button.store-theme-toggle{
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;
+  width:42px !important;height:42px !important;min-width:42px !important;padding:0 !important;
+  border-radius:50% !important;background:#eef6fd !important;color:#0e7490 !important;
+  border:1px solid rgba(30,80,130,.22) !important;
+}
+.legacy-store.theme-light .legacy-actions>button.raseed-header-account{
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;gap:8px;
+  background:linear-gradient(135deg,#22d3ee,#0891b2) !important;border-color:transparent !important;color:#04222e !important;
+}
+.legacy-store.theme-light .legacy-actions>button.raseed-header-account svg{display:block !important;color:#04222e !important}
+/* Hero search: light field, dark text */
+.legacy-store.theme-light .store-hero-search{
+  background:#ffffff !important;border:1px solid rgba(30,80,130,.25) !important;color:#0891b2 !important;
+  box-shadow:0 14px 34px rgba(20,60,110,.12) !important;
+}
+.legacy-store.theme-light .store-hero-search input{color:#0b1c33 !important}
+.legacy-store.theme-light .store-hero-search input::placeholder{color:#71879f !important}
+.legacy-store.theme-light .store-hero-quick button{background:#fff !important;color:#33506f !important;border:1px solid rgba(30,80,130,.2) !important}
+.legacy-store.theme-light .store-hero-points span{color:#41597a !important}
+.legacy-store.theme-light .store-hero-orb{background:linear-gradient(145deg,#e0f7fd,#a5ecfa) !important;color:#0e7490 !important}
+/* Wallet/balance card: same grid as dark, light surface */
+.legacy-store.theme-light .store-wallet-card{
+  direction:rtl !important;overflow:visible !important;
+  background:radial-gradient(circle at 12% 20%,rgba(34,211,238,.2),transparent 42%),linear-gradient(135deg,#ffffff,#eef6fd 68%) !important;
+  border:1px solid rgba(30,80,130,.2) !important;box-shadow:0 18px 40px rgba(20,60,110,.14) !important;
+}
+.legacy-store.theme-light .store-wallet-card:after{border-color:rgba(8,145,178,.25) !important;box-shadow:0 0 0 22px rgba(8,145,178,.05),0 0 0 44px rgba(8,145,178,.03) !important}
+.legacy-store.theme-light .store-wallet-card button.store-wallet-offers-badge{
+  position:absolute !important;top:-15px !important;inset-inline-end:20px !important;z-index:5 !important;
+  width:max-content !important;height:auto !important;min-height:0 !important;min-width:0 !important;max-width:none !important;
+  display:inline-flex !important;align-items:center !important;gap:7px !important;padding:8px 15px !important;margin:0 !important;
+  grid-column:auto !important;grid-row:auto !important;
+  border-radius:12px 12px 12px 4px !important;background:linear-gradient(135deg,#ffe08a,#f2c14e 55%,#d99a1f) !important;
+  border:1px solid rgba(160,110,10,.45) !important;color:#3a2703 !important;box-shadow:0 12px 26px rgba(217,154,31,.35) !important;
+}
+.legacy-store.theme-light .store-wallet-card .raseed-wallet-illustration{
+  background:linear-gradient(145deg,rgba(242,193,78,.35),rgba(34,211,238,.2)) !important;
+  border:1px solid rgba(30,80,130,.2) !important;color:#8a5c00 !important;transform:none !important;box-shadow:none !important;
+}
+.legacy-store.theme-light .store-wallet-card .raseed-wallet-summary>span{color:#5b7292 !important}
+.legacy-store.theme-light .store-wallet-card .raseed-wallet-summary>strong{color:#0b1c33 !important}
+.legacy-store.theme-light .store-wallet-card .raseed-wallet-summary>small{color:#5b7292 !important}
+.legacy-store.theme-light .store-wallet-card .raseed-wallet-add-button{
+  background:transparent !important;border:0 !important;box-shadow:none !important;color:#0b1c33 !important;border-radius:0 !important;
+}
+.legacy-store.theme-light .store-wallet-card .raseed-wallet-add-button i{
+  background:linear-gradient(145deg,#67e8f9,#0891b2) !important;color:#04222e !important;
+  box-shadow:0 12px 26px rgba(8,145,178,.35) !important;
+}
+.legacy-store.theme-light .store-wallet-card .raseed-wallet-add-button span{display:block !important;color:#0b1c33 !important}
+.legacy-store.theme-light .store-trust-strip>div{color:#0b1c33 !important;border:1px solid rgba(30,80,130,.14)}
+.legacy-store.theme-light .store-trust-strip small{color:#5b7292 !important}
+/* Category tiles */
+.legacy-store.theme-light .legacy-category-row .category-tile{background:#fff !important;border-color:rgba(30,80,130,.18) !important;color:#0b1c33 !important}
+.legacy-store.theme-light .legacy-category-row .category-tile small{color:#5b7292 !important}
+.legacy-store.theme-light .legacy-category-row .category-tile .category-card-icon{
+  background:linear-gradient(145deg,rgba(34,211,238,.28),rgba(34,211,238,.1)) !important;color:#0e7490 !important;box-shadow:none !important;
+}
+.legacy-store.theme-light .legacy-category-row .category-offers .category-card-icon{
+  background:linear-gradient(145deg,rgba(242,193,78,.4),rgba(242,193,78,.15)) !important;color:#8a5c00 !important;
+}
+.legacy-store.theme-light .legacy-category-row .category-offers strong{color:#8a5c00 !important}
+.legacy-store.theme-light .legacy-category-row .category-tile.selected{
+  background:linear-gradient(150deg,#38e1f8,#0891b2) !important;color:#04222e !important;border-color:#67e8f9 !important;
+}
+.legacy-store.theme-light .legacy-category-row .category-tile.selected .category-card-icon{background:rgba(255,255,255,.35) !important;color:#04222e !important}
+.legacy-store.theme-light .legacy-category-row .category-tile.selected small{color:#07556b !important}
+/* Cards, prices, artwork bands */
+.legacy-store.theme-light .legacy-card{border-color:rgba(30,80,130,.16) !important;box-shadow:0 12px 30px rgba(20,60,110,.1) !important}
+.legacy-store.theme-light .legacy-card-art{
+  background:radial-gradient(circle at 50% 38%,rgba(34,211,238,.25),#e8f3fc 72%) !important;
+}
+.legacy-store.theme-light .legacy-card-info h3{color:#0b1c33 !important}
+.legacy-store.theme-light .legacy-card-info p{color:#5b7292 !important}
+.legacy-store.theme-light .legacy-card-bottom strong{color:#8a5c00 !important}
+.legacy-store.theme-light .legacy-card-price small{color:#5b7292 !important}
+.legacy-store.theme-light .app-directory-card{background:#fff !important;color:#0b1c33 !important;border-color:rgba(30,80,130,.16) !important}
+.legacy-store.theme-light .app-directory-heading span{color:#5b7292 !important}
+.legacy-store.theme-light .store-popular-subhead h3 svg{color:#0891b2 !important}
+.legacy-store.theme-light .store-clear-link{color:#0e7490 !important}
+.legacy-store.theme-light .legacy-empty{color:#5b7292 !important}
+.legacy-store.theme-light .store-steps article p,.legacy-store.theme-light .store-faq-list details p{color:#5b7292 !important}
+.legacy-store.theme-light .store-faq-list details{background:#fff !important;border-color:rgba(30,80,130,.16) !important}
+.legacy-store.theme-light .store-footer{border-top-color:rgba(30,80,130,.16) !important;color:#5b7292 !important}
+.legacy-store.theme-light .store-footer small a{color:#8a5c00 !important}
+/* Bottom nav: white */
+.legacy-store.theme-light .pearl-bottom-nav{
+  background:rgba(255,255,255,.96) !important;border-top:1px solid rgba(30,80,130,.18) !important;
+  box-shadow:0 -12px 32px rgba(20,60,110,.14) !important;
+}
+.legacy-store.theme-light .pearl-bottom-nav button{color:#5b7292 !important}
+.legacy-store.theme-light .pearl-bottom-nav button.active{color:#0e7490 !important}
+.legacy-store.theme-light .pearl-bottom-nav button.active:after{background:#0891b2 !important}
+/* Modals/toast inside store + auth modal (html.raseed-light) */
+.legacy-store.theme-light .legacy-modal,
+html.raseed-light .customer-modal{
+  background:linear-gradient(165deg,#ffffff,#eef6fd) !important;border:1px solid rgba(30,80,130,.22) !important;
+  color:#0b1c33 !important;box-shadow:0 30px 80px rgba(20,60,110,.3) !important;
+}
+.legacy-store.theme-light .legacy-modal h2,html.raseed-light .customer-modal h2{color:#0b1c33 !important}
+.legacy-store.theme-light .legacy-modal p,.legacy-store.theme-light .legacy-modal label,
+html.raseed-light .customer-modal p,html.raseed-light .customer-modal label{color:#41597a !important}
+.legacy-store.theme-light .legacy-modal input,.legacy-store.theme-light .legacy-modal select,
+html.raseed-light .customer-modal input{
+  background:#fff !important;border:1px solid rgba(30,80,130,.28) !important;color:#0b1c33 !important;
+}
+.legacy-store.theme-light .legacy-modal-total{color:#8a5c00 !important}
+html.raseed-light .customer-modal .secondary-btn{background:#eef6fd !important;color:#164b7a !important;border-color:rgba(30,80,130,.3) !important}
+html.raseed-light .customer-modal .auth-tabs button{color:#41597a !important;background:#eef6fd !important}
+html.raseed-light .customer-modal .auth-tabs button.active{background:linear-gradient(135deg,#22d3ee,#0891b2) !important;color:#04222e !important}
+html.raseed-light .customer-modal .eyebrow{color:#0e7490 !important}
+html.raseed-light .auth-forgot a{color:#8a5c00 !important}
+.legacy-store.theme-light .legacy-toast{
+  background:#ffffff !important;border:1px solid rgba(8,145,178,.45) !important;color:#0b1c33 !important;
+  box-shadow:0 16px 40px rgba(20,60,110,.25) !important;
+}
+/* Mobile layout mirrors dark mode */
+@media(max-width:800px){
+  .legacy-store.theme-light .legacy-header{
+    height:auto !important;min-height:72px !important;padding:10px 14px !important;flex-wrap:nowrap !important;
+    display:flex !important;align-items:center !important;justify-content:space-between !important;gap:10px !important;
+  }
+  .legacy-store.theme-light .legacy-logo{display:flex !important;align-items:center !important;gap:10px !important;min-width:0}
+  .legacy-store.theme-light .raseed-logo-image{width:48px !important;height:48px !important}
+  .legacy-store.theme-light .raseed-wordmark>b{font-size:23px !important}
+  .legacy-store.theme-light .legacy-actions>button.raseed-header-account{
+    width:42px !important;height:42px !important;min-width:42px !important;min-height:42px !important;
+    padding:0 !important;border-radius:50% !important;border:0 !important;
+  }
+  .legacy-store.theme-light .legacy-actions>button.raseed-header-account span,
+  .legacy-store.theme-light .legacy-actions>button.raseed-header-account>svg:last-child{display:none !important}
+  .legacy-store.theme-light .raseed-store-layout{display:block !important}
+  .legacy-store.theme-light .raseed-main-column{display:block !important}
+  .legacy-store.theme-light .store-hero{display:block !important;margin:14px 0 22px !important;padding:22px 18px !important}
+  .legacy-store.theme-light .store-hero .legacy-kicker,
+  .legacy-store.theme-light .store-hero-copy>p,
+  .legacy-store.theme-light .store-hero-quick,
+  .legacy-store.theme-light .store-hero-points,
+  .legacy-store.theme-light .store-hero-art{display:none !important}
+  .legacy-store.theme-light .store-hero-copy h1{font-size:27px !important;margin:0 0 16px !important}
+  .legacy-store.theme-light .store-balance-row{margin-top:18px}
+  .legacy-store.theme-light .store-wallet-card{
+    grid-template-columns:52px minmax(0,1fr) 58px !important;grid-template-rows:1fr !important;
+    gap:11px !important;min-height:132px !important;padding:28px 14px 16px !important;margin:0 !important;
+  }
+  .legacy-store.theme-light .store-wallet-card .raseed-wallet-illustration{
+    grid-column:1 !important;grid-row:1 !important;width:52px !important;height:52px !important;border-radius:16px !important;
+  }
+  .legacy-store.theme-light .store-wallet-card .raseed-wallet-illustration svg{width:30px !important;height:30px !important}
+  .legacy-store.theme-light .store-wallet-card .raseed-wallet-summary{grid-column:2 !important;grid-row:1 !important;gap:3px !important}
+  .legacy-store.theme-light .store-wallet-card .raseed-wallet-summary>strong{
+    font-size:22px !important;white-space:normal !important;overflow-wrap:break-word !important;
+  }
+  .legacy-store.theme-light .store-wallet-card button.raseed-wallet-add-button{
+    grid-column:3 !important;grid-row:1 !important;width:58px !important;min-width:58px !important;max-width:58px !important;
+    height:auto !important;min-height:0 !important;max-height:none !important;margin:0 !important;padding:0 !important;
+    display:grid !important;justify-items:center !important;gap:5px !important;font-size:12px !important;
+  }
+  .legacy-store.theme-light .store-wallet-card .raseed-wallet-add-button i{
+    width:50px !important;height:50px !important;flex:none !important;font-size:30px !important;border-radius:50% !important;
+    display:grid !important;place-items:center !important;
+  }
+}
+/* Legacy light layer flipped header order (logo order:2); restore RTL order */
+.legacy-store.theme-light .legacy-logo{order:0 !important;margin-inline-start:0 !important}
+.legacy-store.theme-light .legacy-header nav{order:1 !important}
+.legacy-store.theme-light .legacy-actions{order:2 !important}
