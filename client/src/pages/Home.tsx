@@ -929,7 +929,7 @@ export default function Home() {
                     <ChevronLeft size={18} aria-hidden="true"/>
                   </button>
                   <div className="app-package-strip" aria-label={`باقات ${app.name}`}>
-                    {app.items.slice(0, 5).map((item, index) => (
+                    {app.items.map((item, index) => (
                       <button
                         type="button"
                         key={`${item.id}-${item.name}-${index}`}
