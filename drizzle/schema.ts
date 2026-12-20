@@ -9,6 +9,7 @@ import {
   timestamp,
   varchar,
   uniqueIndex,
+  index,
 } from "drizzle-orm/mysql-core";
 
 /**
@@ -239,3 +240,42 @@ export const mediaFiles = mysqlTable("media_files", {
 });
 
 export type MediaFile = typeof mediaFiles.$inferSelect;
+
+/**
+ * Balance / gift cards (بطاقات الرصيد).
+ * Only the SHA-256 hash of a card code is stored; the plaintext code is
+ * returned once at generation time for printing and never persisted.
+ */
+export const balanceCardBatches = mysqlTable("balance_card_batches", {
+  id: int("id").autoincrement().primaryKey(),
+  label: varchar("label", { length: 120 }).notNull(),
+  amountCents: int("amountCents").notNull(),
+  quantity: int("quantity").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const balanceCards = mysqlTable(
+  "balance_cards",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    codeHash: varchar("codeHash", { length: 64 }).notNull().unique(),
+    last4: varchar("last4", { length: 4 }).notNull(),
+    amountCents: int("amountCents").notNull(),
+    status: mysqlEnum("status", ["active", "redeemed", "cancelled"])
+      .notNull()
+      .default("active"),
+    batchId: int("batchId").notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    redeemedByCustomerId: int("redeemedByCustomerId"),
+    redeemedAt: timestamp("redeemedAt"),
+    cancelledAt: timestamp("cancelledAt"),
+  },
+  (table) => ({
+    statusIndex: index("balance_cards_status_idx").on(table.status),
+    batchIndex: index("balance_cards_batch_idx").on(table.batchId),
+    last4Index: index("balance_cards_last4_idx").on(table.last4),
+  })
+);
+
+export type BalanceCardBatch = typeof balanceCardBatches.$inferSelect;
+export type BalanceCard = typeof balanceCards.$inferSelect;

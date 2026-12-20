@@ -81,6 +81,15 @@ import {
 } from "./_core/localAdmin";
 import { verifyFirebaseIdToken } from "./_core/firebaseAdmin";
 import { invokeLLM } from "./_core/llm";
+import {
+  balanceCardStats,
+  cancelBalanceCard,
+  generateBalanceCardBatch,
+  listBalanceCardBatches,
+  listBalanceCards,
+  redeemBalanceCard,
+  redeemFailureLimiter,
+} from "./balanceCards";
 
 const CUSTOMER_COOKIE = "technosell_customer";
 const DEVELOPMENT_CUSTOMER_SECRET = randomBytes(32);
@@ -347,6 +356,28 @@ ${input.storeContext}`,
       if (!result) throw new TRPCError({ code: "BAD_REQUEST", message: "لا توجد لفة متاحة" });
       return result;
     }),
+
+    redeemCard: publicProcedure
+      .input(z.object({ code: z.string().trim().min(4).max(32) }))
+      .mutation(async ({ input, ctx }) => {
+        const customer = await customerFromRequest(ctx.req);
+        if (!customer) throw new TRPCError({ code: "UNAUTHORIZED", message: "سجّل دخولك أولًا" });
+        const forwarded = ctx.req.headers["x-forwarded-for"];
+        const ip = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(",")[0]?.trim() || "unknown";
+        const limitKey = `${customer.id}:${ip}`;
+        if (redeemFailureLimiter.isBlocked(limitKey)) {
+          throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "محاولات كثيرة، أعد المحاولة بعد قليل" });
+        }
+        const result = await redeemBalanceCard(customer.id, input.code);
+        if (!result.ok) {
+          redeemFailureLimiter.recordFailure(limitKey);
+          // Generic error: do not reveal whether the code is invalid,
+          // already redeemed, or cancelled.
+          throw new TRPCError({ code: "BAD_REQUEST", message: "الكود غير صالح أو مستخدم من قبل" });
+        }
+        redeemFailureLimiter.clear(limitKey);
+        return { success: true, amountCents: result.amountCents, balanceCents: result.balanceCents };
+      }),
 
     register: publicProcedure
       .input(
@@ -1145,6 +1176,32 @@ customers: router({
     .mutation(async ({ input }) => {
       const customer = await adjustCustomerBalance(input.customerId, input.deltaCents);
       return { success: true, balanceCents: customer?.balanceCents ?? 0 };
+    }),
+}),
+
+balanceCards: router({
+  stats: adminProcedure.query(() => balanceCardStats()),
+  batches: adminProcedure.query(() => listBalanceCardBatches()),
+  list: adminProcedure
+    .input(z.object({
+      status: z.enum(["active", "redeemed", "cancelled"]).optional(),
+      batchId: z.number().int().positive().optional(),
+      search: z.string().max(32).optional(),
+    }).optional())
+    .query(({ input }) => listBalanceCards(input ?? {})),
+  generate: adminProcedure
+    .input(z.object({
+      amountCents: z.number().int().positive(),
+      quantity: z.number().int().min(1).max(500),
+      label: z.string().trim().max(120).default(""),
+    }))
+    .mutation(async ({ input }) => generateBalanceCardBatch(input)),
+  cancel: adminProcedure
+    .input(z.object({ id: z.number().int().positive() }))
+    .mutation(async ({ input }) => {
+      const cancelled = await cancelBalanceCard(input.id);
+      if (!cancelled) throw new TRPCError({ code: "BAD_REQUEST", message: "لا يمكن إلغاء هذه البطاقة (ربما استُخدمت أو أُلغيت)" });
+      return { success: true };
     }),
 }),
 }),
