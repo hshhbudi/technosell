@@ -2747,8 +2747,6 @@
 .legacy-store .legacy-category-row .category-tile.selected small{color:#07556b !important}
 .legacy-store .legacy-category-row .category-offers{border-color:rgba(242,193,78,.5) !important}
 .legacy-store .legacy-category-row .category-offers strong{color:var(--rs-gold)}
-.store-popular-title{display:flex;align-items:center;gap:8px}
-.store-popular-title svg{color:var(--rs-cyan);filter:drop-shadow(0 0 9px rgba(34,211,238,.65))}
 .legacy-store .legacy-card-art{aspect-ratio:16/10;min-height:0}
 .legacy-card-price{display:grid;gap:1px}
 .legacy-card-price small{color:var(--rs-muted);font-size:10.5px;font-weight:700}
@@ -2925,13 +2923,7 @@
   .legacy-store:not(.theme-light) .legacy-actions>button.raseed-header-account>svg:last-child{display:none !important}
 }
 
-/* --- Fix batch: popular split + live visual defects --- */
-/* Popular games/apps are separate groups, never interleaved. */
-.store-popular-group + .store-popular-group{margin-top:26px}
-.store-popular-subhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
-.store-popular-subhead h3{display:flex;align-items:center;gap:8px;margin:0;font-size:17px;font-weight:950;color:#fff}
-.store-popular-subhead h3 svg{color:var(--rs-cyan)}
-.legacy-store.theme-light .store-popular-subhead h3{color:#0b1c33}
+/* --- Fix batch: live visual defects --- */
 
 /* Availability badge: legacy `.legacy-card-art span` pinned it left+bottom,
    stretching the pill across the whole artwork. Pin it to one corner only. */
@@ -3077,7 +3069,6 @@
 .legacy-store.theme-light .legacy-card-price small{color:#5b7292 !important}
 .legacy-store.theme-light .app-directory-card{background:#fff !important;color:#0b1c33 !important;border-color:rgba(30,80,130,.16) !important}
 .legacy-store.theme-light .app-directory-heading span{color:#5b7292 !important}
-.legacy-store.theme-light .store-popular-subhead h3 svg{color:#0891b2 !important}
 .legacy-store.theme-light .store-clear-link{color:#0e7490 !important}
 .legacy-store.theme-light .legacy-empty{color:#5b7292 !important}
 .legacy-store.theme-light .store-steps article p,.legacy-store.theme-light .store-faq-list details p{color:#5b7292 !important}
