@@ -9,6 +9,7 @@ import {
   Headphones,
   CreditCard,
   ClipboardList,
+  Flame,
   Bell,
   UserRound,
   Wifi,
@@ -21,6 +22,8 @@ import {
   Moon,
   Package,
   Search,
+  ShieldCheck,
+  BadgeCheck,
   Settings,
   Smartphone,
   Sparkles,
@@ -288,6 +291,7 @@ export default function Home() {
   const [subcategory, setSubcategory] = useState("");
   const [selectedApp, setSelectedApp] = useState("");
   const [query, setQuery] = useState("");
+  const [heroQuery, setHeroQuery] = useState("");
   const [selected, setSelected] = useState<StoreProduct | null>(null);
   const [targetId, setTargetId] = useState("");
   const [quantity, setQuantity] = useState("");
@@ -449,6 +453,7 @@ export default function Home() {
       name, items,
       imageUrl: supplierCategoryOverrides.find(item => item.displayName === name || item.sourceName === name)?.imageUrl || items.find(item => item.imageUrl)?.imageUrl || null,
       productCount: items.length,
+      minPrice: Math.min(...items.map((item) => item.price).filter((price) => price > 0)),
     })).sort((a, b) => a.name.localeCompare(b.name, "ar"));
   }, [products, active, supplierCategoryOverrides]);
 
@@ -484,6 +489,30 @@ export default function Home() {
           p.name.toLowerCase().includes(query.toLowerCase())
       ),
     [products, active, subcategory, selectedApp, query]
+  );
+
+  // أثناء تحميل الكتالوج لا نعرض رسائل "لا توجد منتجات" ولا نخفي الأقسام؛
+  // تظهر حالة التحميل أولاً، وبعد اكتمال الطلبين فقط تُحسم الفراغات الحقيقية.
+  const catalogLoading = supplierQuery.isPending || manualProductsQuery.isPending;
+  const categoryProductCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const product of products) {
+      counts.set(product.category, (counts.get(product.category) ?? 0) + 1);
+    }
+    return counts;
+  }, [products]);
+
+  const renderCatalogSkeleton = (label: string) => (
+    <div className="catalog-skeleton" role="status" aria-label={label}>
+      {[0, 1, 2, 3].map((index) => (
+        <div key={index} className="catalog-skeleton-card" aria-hidden="true">
+          <span />
+          <b />
+          <small />
+        </div>
+      ))}
+      <p>{label}</p>
+    </div>
   );
 
   const selectCategory = (
@@ -611,6 +640,99 @@ export default function Home() {
       wheelSpinId: activeWheelSpinId ?? undefined,
     });
   };
+  // بحث شامل من الواجهة الرئيسية عبر كل الأقسام
+  const heroSearchResults = useMemo(() => {
+    const term = heroQuery.trim().toLowerCase();
+    if (!term) return [];
+    return products
+      .filter((p) =>
+        `${p.name} ${p.subcategory} ${p.category} ${arabicAppName(p.name)}`
+          .toLowerCase()
+          .includes(term)
+      )
+      .slice(0, 24);
+  }, [products, heroQuery]);
+
+  // الأكثر شعبية: أرخص باقة متاحة لكل لعبة/تطبيق، حتى يكون «يبدأ من» دقيقًا
+  const popularProducts = useMemo(() => {
+    const pick = (category: StoreProduct["category"], limit: number) => {
+      const cheapest = new Map<string, StoreProduct>();
+      for (const product of products) {
+        if (product.category !== category || product.stock <= 0 || !product.supplierDbId) continue;
+        const key = (product.subcategory || product.name).toLowerCase();
+        const current = cheapest.get(key);
+        if (!current || product.price < current.price) cheapest.set(key, product);
+      }
+      return [...cheapest.values()].slice(0, limit);
+    };
+    const games = pick("الألعاب", 4);
+    const apps = pick("التطبيقات", 4);
+    return games.flatMap((game, index) => (apps[index] ? [game, apps[index]] : [game]));
+  }, [products]);
+
+  const renderProductCard = (p: StoreProduct, startingPrice = false) => (
+    <article className="legacy-card" key={`${p.id}-${p.name}`}>
+      <div className={`legacy-card-art ${p.accent}`}>
+        {p.tag && <b className="legacy-tag">{p.tag}</b>}
+        <span className={`store-stock-badge ${p.stock > 0 ? "in" : "out"}`}>
+          {p.stock > 0 ? "متاح" : "غير متاح"}
+        </span>
+        <ProductArtwork
+          name={p.name}
+          category={p.category}
+          subcategory={p.subcategory}
+          imageUrl={p.imageUrl}
+          externalId={p.externalId}
+          fit={p.icon === "product" ? "cover" : "contain"}
+        />
+      </div>
+      <div className="legacy-card-info">
+        <span>{p.subcategory}</span>
+        <h3>{p.name}</h3>
+        {p.category === "التطبيقات" && (
+          <small className="legacy-arabic-name">{arabicAppName(p.name)}</small>
+        )}
+        {p.category === "التطبيقات" &&
+          (p.points != null || Number(p.quantity?.min || 1) > 1) && (
+            <span className="legacy-points-badge">
+              {formatPoints(
+                appPointsValue({
+                  points: p.points,
+                  quantity: Number(p.quantity?.min || 1),
+                })
+              )}{" "}
+              نقطة
+            </span>
+          )}
+        <p>{p.description}</p>
+        <div className="legacy-card-bottom">
+          <span className="legacy-card-price">
+            {startingPrice && <small>يبدأ من</small>}
+            <strong>{money(p.price)}</strong>
+          </span>
+          {p.supplierDbId ? (
+            <button onClick={() => startTopup(p)} disabled={p.stock <= 0}>
+              <Zap size={14} aria-hidden="true" />
+              {p.stock > 0 ? "اشحن" : "غير متاح"}
+            </button>
+          ) : (
+            <a
+              className="legacy-manual-order"
+              href={
+                "https://wa.me/994408440648?text=" +
+                encodeURIComponent("مرحباً، أريد الاستفسار وطلب: " + p.name)
+              }
+              target="_blank"
+              rel="noreferrer"
+            >
+              اطلب عبر واتساب
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+
   return (
     <div
       className={`legacy-store ${lightMode ? "theme-light" : ""}`}
@@ -620,7 +742,7 @@ export default function Home() {
       <header className="legacy-header">
         <Link href="/" className="legacy-logo">
           <img className="raseed-logo-image" src="/icons/raseed-logo.svg" alt="رصيد" />
-          <span className="raseed-wordmark"><b dir="rtl">رصيد</b><small>متجرك الرقمي الأول</small></span>
+          <span className="raseed-wordmark"><b dir="rtl">رصيد</b><small dir="ltr">RASEED</small></span>
         </Link>
 
         <nav className={menuOpen ? "open" : ""}>
@@ -630,6 +752,7 @@ export default function Home() {
         </nav>
 
         <div className="legacy-actions raseed-header-actions">
+          <button type="button" className="store-theme-toggle" onClick={() => setLightMode(v => !v)} aria-label="تغيير المظهر">{lightMode ? <Sun size={19}/> : <Moon size={19}/>}</button>
           <button type="button" className="raseed-header-account" onClick={() => setAuthOpen(true)} aria-label="تسجيل الدخول أو إنشاء حساب">
             <UserRound size={21}/>
             <span>مرحباً بك</span>
@@ -640,77 +763,150 @@ export default function Home() {
       </header>
 
       <main>
-        <div className="raseed-store-layout"><div className="raseed-main-column"><section className="legacy-hero">
-          <div className="legacy-hero-copy">
+        <div className="raseed-store-layout"><div className="raseed-main-column"><section className="legacy-hero store-hero">
+          <div className="store-hero-copy">
             <span className="legacy-kicker">
-              <Sparkles size={14} /> رصيد • وجهتك للشحن الرقمي
+              <Sparkles size={14} /> رصيد • متجر الشحن الرقمي
             </span>
-
-            <h1>
-              كل ما تحتاجه، <strong>في مكان واحد</strong>
-            </h1>
-
+            <h1>شو بدك <strong>تشحن</strong> اليوم؟</h1>
             <p>
-              أجهزة وإكسسوارات وألعاب وشحن وخدمات الاتصالات، بتجربة راقية وسريعة.
+              شحن ألعاب وتطبيقات لايف وبطاقات رقمية من رصيد حسابك،
+              وتابع طلبك خطوة بخطوة من مكان واحد.
             </p>
-
-            <div className="legacy-hero-buttons">
-              <button
-                className="legacy-primary"
-                onClick={() =>
-                  document
-                    .getElementById("catalog")
-                    ?.scrollIntoView({ behavior: "smooth" })
-                }
-              >
-                اكتشف الخدمات <ChevronLeft size={17} />
-              </button>
-
-              <span>
-                <Zap size={16} /> تنفيذ مباشر • متابعة واضحة • دعم متواصل
-              </span>
+            <form
+              className="store-hero-search"
+              role="search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                document.getElementById("store-search-results")?.scrollIntoView({ behavior: "smooth" });
+              }}
+            >
+              <Search size={20} aria-hidden="true" />
+              <input
+                value={heroQuery}
+                onChange={(e) => setHeroQuery(e.target.value)}
+                placeholder="شو بدك تشحن؟"
+                aria-label="ابحث عن لعبة أو تطبيق"
+              />
+              {heroQuery && (
+                <button type="button" className="store-search-clear" onClick={() => setHeroQuery("")} aria-label="مسح البحث">
+                  <X size={17} />
+                </button>
+              )}
+              <button type="submit" className="store-search-submit">ابحث</button>
+            </form>
+            <div className="store-hero-quick" aria-label="عمليات بحث سريعة">
+              {["PUBG", "Free Fire", "بيجو", "تيك توك"].map((term) => (
+                <button key={term} type="button" onClick={() => setHeroQuery(term)}>{term}</button>
+              ))}
+            </div>
+            <div className="store-hero-points">
+              <span><Zap size={15} /> شحن مباشر بالـ ID</span>
+              <span><ShieldCheck size={15} /> رصيد حسابك محفوظ</span>
+              <span><ClipboardList size={15} /> تتبّع واضح للطلب</span>
             </div>
           </div>
-
-          <div className="legacy-hero-art raseed-hero-art">
-            <div className="hero-glow" />
-            <div className="hero-device raseed-gift-device">
-              <div className="device-brand">رصيد • المتجر الرقمي</div>
-              <div className="hero-icons"><Gamepad2 /><span>+</span><CreditCard /></div>
-              <strong>كل احتياجاتك الرقمية</strong>
-              <small>GAMES • LIVE APPS • GIFT CARDS</small>
-              <span className="raseed-gift-box" aria-hidden="true">R</span>
-            </div>
-            <div className="hero-sticker">عروض<br/><b>رصيد</b></div>
+          <div className="store-hero-art" aria-hidden="true">
+            <div className="store-hero-orb"><Gamepad2 size={54} /></div>
+            <div className="store-hero-chip chip-a"><Smartphone size={18} /> تطبيقات لايف</div>
+            <div className="store-hero-chip chip-b"><Gift size={18} /> عروض ومكافآت</div>
+            <div className="store-hero-chip chip-c"><Wallet size={18} /> رصيد واحد لكل شي</div>
           </div>
         </section>
 
-        <section className="raseed-promo-banner" id="raseed-offers" aria-label="عروض رصيد">
+        {heroQuery.trim() && (
+          <section className="store-section store-search-results" id="store-search-results" aria-label="نتائج البحث">
+            <div className="store-section-head">
+              <div>
+                <span className="legacy-kicker">نتائج البحث</span>
+                <h2>نتائج «{heroQuery.trim()}»</h2>
+              </div>
+              <button type="button" className="store-clear-link" onClick={() => setHeroQuery("")}>إلغاء البحث</button>
+            </div>
+            {catalogLoading ? (
+              renderCatalogSkeleton("جارٍ تحميل المنتجات...")
+            ) : heroSearchResults.length ? (
+              <div className="legacy-grid">{heroSearchResults.map((p) => renderProductCard(p))}</div>
+            ) : (
+              <div className="legacy-empty">
+                <Package size={32} />
+                <p>ما لقينا منتجات مطابقة لبحثك. جرّب اسم اللعبة أو التطبيق بالإنجليزية أو العربية.</p>
+              </div>
+            )}
+          </section>
+        )}
+
+        <section className="store-balance-row" aria-label="رصيدك وخدمات المتجر">
+          <div className="raseed-wallet-card store-wallet-card">
+            <button
+              type="button"
+              className="store-wallet-offers-badge"
+              onClick={() => document.getElementById("raseed-offers")?.scrollIntoView({behavior:"smooth",block:"start"})}
+            >
+              <Gift size={17} aria-hidden="true" />
+              <span>عروض ذهبية</span>
+            </button>
+            <div className="raseed-wallet-illustration" aria-hidden="true"><Wallet size={56}/><span>✦</span></div>
+            <div className="raseed-wallet-summary">
+              <span>رصيدي الحالي</span>
+              <strong>{customerQuery.data ? money(customerQuery.data.balanceCents ?? 0) : "سجّل دخولك"}</strong>
+              <small>{customerQuery.data ? "جاهز للشحن من رصيدك" : "عبّي رصيدك واشحن متى ما بدك"}</small>
+            </div>
+            <button className="raseed-wallet-add-button" onClick={() => setAuthOpen(true)} aria-label="إضافة رصيد"><i>＋</i><span>اشحن</span></button>
+          </div>
+          <div className="store-trust-strip">
+            <div><ShieldCheck size={20}/><strong>حسابك ورصيدك</strong><small>رصيدك مرتبط بحسابك</small></div>
+            <div><Zap size={20}/><strong>شحن بالـ ID</strong><small>اختر الباقة وأدخل معرّفك</small></div>
+            <div><ClipboardList size={20}/><strong>متابعة الطلب</strong><small>شوف حالة شحنتك من حسابك</small></div>
+            <div><Headphones size={20}/><strong>دعم متواصل</strong><small>مساعد داخل المتجر وواتساب</small></div>
+          </div>
+        </section>
+
+<section className="legacy-category-row" id="category-links" aria-label="أقسام متجر رصيد">
+  {([
+    {category:"الألعاب",icon:<Gamepad2/>,title:"ألعاب",hint:"شحن الألعاب بالـ ID",kind:"games"},
+    {category:"التطبيقات",icon:<Grid2X2/>,title:"تطبيقات",hint:"شحن تطبيقات اللايف",kind:"apps"},
+    {category:"البطاقات الرقمية",icon:<CreditCard/>,title:"بطاقات",hint:"بطاقات رقمية واشتراكات",kind:"cards"},
+    {category:"الخدمات والاتصالات",icon:<Gem/>,title:"الخدمات",hint:"MTN وسيريتل وخدمات رقمية",kind:"services"},
+  ] as const).filter(item =>
+    // بعد اكتمال التحميل نخفي بطاقات الأقسام الفارغة حتى لا نرسل الزائر لصفحة خالية.
+    catalogLoading || active === item.category || (categoryProductCounts.get(item.category) ?? 0) > 0
+  ).map(item => (
+    <button key={item.category} className={`category-tile category-${item.kind} ${active === item.category ? "selected" : ""}`} onClick={() => selectCategory(item.category)}>
+      <span className="category-card-icon">{item.icon}</span><strong>{item.title}</strong><small>{item.hint}</small>
+    </button>
+  ))}
+  <button type="button" className="category-tile category-offers" onClick={() => document.getElementById("raseed-offers")?.scrollIntoView({behavior:"smooth",block:"start"})}>
+    <span className="category-card-icon"><Gift/></span><strong>عروض</strong><small>هدايا وعروض رصيد</small>
+  </button>
+</section>
+
+        {!heroQuery.trim() && (catalogLoading || popularProducts.length > 0) && (
+          <section className="store-section store-popular" aria-label="الأكثر شعبية من الألعاب والتطبيقات">
+            <div className="store-section-head">
+              <div>
+                <h2 className="store-popular-title"><Flame size={24} aria-hidden="true" /> الأكثر شعبية</h2>
+              </div>
+              <button type="button" className="store-clear-link" onClick={() => document.getElementById("catalog")?.scrollIntoView({behavior:"smooth"})}>
+                عرض الكل <ChevronLeft size={15}/>
+              </button>
+            </div>
+            {catalogLoading
+              ? renderCatalogSkeleton("جارٍ تحميل المنتجات...")
+              : <div className="legacy-grid">{popularProducts.map((p) => renderProductCard(p, true))}</div>}
+          </section>
+        )}
+
+<section className="raseed-promo-banner" id="raseed-offers" aria-label="عروض رصيد">
           <div className="raseed-promo-copy">
-            <span>عروض وخدمات رقمية مختارة</span>
-            <strong>كل ما تحتاجه في مكان واحد</strong>
+            <span>العروض المميزة</span>
+            <strong>هدايا وعروض رصيد مختارة</strong>
             <button type="button" onClick={() => document.getElementById("catalog")?.scrollIntoView({behavior:"smooth"})}>تسوّق الآن <ChevronLeft size={17}/></button>
           </div>
           <div className="raseed-promo-art" aria-hidden="true"><Package/><Sparkles/><CreditCard/></div>
         </section>
 
-        <section className="legacy-category-row" id="category-links" aria-label="أقسام متجر رصيد">
-  {([
-    {category:"التطبيقات",icon:<Grid2X2/>,title:"التطبيقات",hint:"شحن تطبيقات اللايف",kind:"apps"},
-    {category:"الألعاب",icon:<Gamepad2/>,title:"الألعاب",hint:"شحن الألعاب والبطاقات",kind:"games"},
-    {category:"البطاقات الرقمية",icon:<CreditCard/>,title:"بطاقات الشحن",hint:"بطاقات رقمية واشتراكات",kind:"cards"},
-    {category:"الخدمات والاتصالات",icon:<Gem/>,title:"الخدمات",hint:"MTN وسيريتل وخدمات رقمية",kind:"services"},
-  ] as const).map(item => (
-    <button key={item.category} className={`category-tile category-${item.kind} ${active === item.category ? "selected" : ""}`} onClick={() => selectCategory(item.category)}>
-      <span className="category-card-icon">{item.icon}</span><strong>{item.title}</strong><small>{item.hint}</small>
-    </button>
-  ))}
-  <button type="button" className="category-tile category-offers" onClick={() => document.getElementById("raseed-offers")?.scrollIntoView({behavior:"smooth",block:"center"})}>
-    <span className="category-card-icon"><Gift/></span><strong>العروض المميزة</strong><small>هدايا وعروض رصيد</small>
-  </button>
-</section>
-
-        <section className="legacy-catalog" id="catalog">
+                <section className="legacy-catalog" id="catalog">
           <div className="legacy-section-head">
             <div>
               <span className="legacy-kicker">DIRECT TOPUP / الشحن المباشر</span>
@@ -746,7 +942,7 @@ export default function Home() {
                     </div>
                     <div className="app-directory-heading">
                       <strong>{app.name}</strong>
-                      <span>{app.productCount} باقات متاحة</span>
+                      <span>{app.productCount} باقات متاحة{Number.isFinite(app.minPrice) ? ` • ابتداءً من ${money(app.minPrice)}` : ""}</span>
                     </div>
                     <ChevronLeft size={18} aria-hidden="true"/>
                   </button>
@@ -770,6 +966,7 @@ export default function Home() {
                           />
                         </span>
                         <small>{item.points != null ? formatPoints(item.points) : `باقة ${index + 1}`}</small>
+                        <small className="app-package-price">{money(item.price)}</small>
                       </button>
                     ))}
                   </div>
@@ -778,7 +975,9 @@ export default function Home() {
                   </button>
                 </article>
               ))}
-              {appGroups.length === 0 && <div className="legacy-empty"><Package size={32}/><p>لا توجد تطبيقات منشورة حالياً.</p></div>}
+              {appGroups.length === 0 && (catalogLoading
+                ? renderCatalogSkeleton("جارٍ تحميل التطبيقات...")
+                : <div className="legacy-empty"><Package size={32}/><p>لا توجد تطبيقات منشورة حالياً.</p></div>)}
             </div>
           ) : (
             <>
@@ -799,86 +998,61 @@ export default function Home() {
                 </div>
               )}
 <div className="legacy-grid">
-            {filtered.map((p) => (
-              <article
-                className="legacy-card"
-                key={`${p.id}-${p.name}`}
-              >
-                <div
-                  className={`legacy-card-art ${p.accent}`}
-                >
-                  {p.tag && (
-                    
-<b className="legacy-tag">{p.tag}</b>
-                  )}
-
-                  <ProductArtwork
-                    name={p.name}
-                    category={p.category}
-                    subcategory={p.subcategory}
-                    imageUrl={p.imageUrl}
-                    externalId={p.externalId}
-                    fit={p.icon === "product" ? "cover" : "contain"}
-                  />
-                </div>
-
-                <div className="legacy-card-info">
-                  <span>{p.subcategory}</span>
-                  <h3>{p.name}</h3>
-                  {(active === "التطبيقات" || p.category === "التطبيقات") && (
-                    <small className="legacy-arabic-name" style={{display:"block",marginTop:4,opacity:.9,fontSize:13,direction:"rtl"}}>
-                      {arabicAppName(p.name)}
-                    </small>
-                  )}
-                  {p.category === "التطبيقات" &&
-                    (p.points != null || Number(p.quantity?.min || 1) > 1) && (
-                      <span className="legacy-points-badge">
-                        {formatPoints(
-                          appPointsValue({
-                            points: p.points,
-                            quantity: Number(p.quantity?.min || 1),
-                          })
-                        )}{" "}
-                        نقطة
-                      </span>
-                    )}
-                  <p>{p.description}</p>
-
-                  <div className="legacy-card-bottom">
-                    <strong>{money(p.price)}</strong>
-
-                    {p.supplierDbId ? (
-                      <button onClick={() => startTopup(p)}>اشحن الآن</button>
-                    ) : (
-                      <a className="legacy-manual-order" href={"https://wa.me/994408440648?text=" + encodeURIComponent("مرحباً، أريد الاستفسار وطلب: " + p.name)} target="_blank" rel="noreferrer">اطلب عبر واتساب</a>
-                    )}
-                  </div>
-                </div>
-              </article>
-            ))}
+            {filtered.map((p) => renderProductCard(p))}
           </div>
 
-          {filtered.length === 0 && (
+          {filtered.length === 0 && (catalogLoading
+            ? renderCatalogSkeleton("جارٍ تحميل المنتجات...")
+            : (
             <div className="legacy-empty">
               <Package size={32} />
               <p>لا توجد منتجات في هذا القسم حالياً.</p>
             </div>
-          )}
+          ))}
             </> 
           )}
-        </section></div><aside className="raseed-right-sidebar">
-        <div className="raseed-wallet-card"><div className="raseed-wallet-illustration" aria-hidden="true"><Wallet size={72}/><span>✦</span></div><div className="raseed-wallet-summary"><span>رصيد حسابك</span><strong>{customerQuery.data ? money(customerQuery.data.balanceCents ?? 0) : "سجّل دخولك"}</strong></div><button className="raseed-wallet-add-button" onClick={() => setAuthOpen(true)} aria-label="إضافة رصيد"><i>＋</i></button></div>
-        <button className="raseed-sidebar-settings" onClick={() => setSettingsOpen(v => !v)}><Settings size={22}/> الإعدادات <ChevronLeft size={17}/></button>
-        {settingsOpen && <div className="raseed-sidebar-settings-panel"><button onClick={() => {setLightMode(v => !v);setSettingsOpen(false);}}>{lightMode ? <Sun size={16}/> : <Moon size={16}/>} تغيير المظهر</button></div>}
-        <button className="raseed-sidebar-theme" onClick={() => setLightMode(v => !v)}>{lightMode ? <Sun/> : <Moon/>} المظهر</button>
-        <div className="raseed-sidebar-brand"><span>♛</span><strong>رصيد</strong><small>أسرع • آمن • الأفضل</small></div>
-        <div className="raseed-sidebar-benefits"><span><Zap/> شحن فوري</span><span>♢ أمان عالي</span><span>◉ دعم 24/7</span></div>
-      </aside></div>
+        </section></div></div>
       </main>
 
-      <section className="pearl-promo" aria-label="العروض المختارة">
-        <div><span>عروض مختارة</span><h2>اشحن أكثر، استفد أكثر</h2><p>اكتشف الخدمات والمنتجات المنشورة داخل المتجر.</p><button type="button" onClick={() => document.getElementById("catalog")?.scrollIntoView({behavior:"smooth"})}>اكتشف العروض <ChevronLeft size={16}/></button></div>
-        <div className="pearl-promo-art" aria-hidden="true">✦</div>
+      <section className="store-section store-how" id="how-it-works" aria-label="كيف بيشتغل الشحن">
+        <div className="store-section-head">
+          <div>
+            <span className="legacy-kicker">بثلاث خطوات</span>
+            <h2>كيف بيشتغل الشحن؟</h2>
+          </div>
+        </div>
+        <div className="store-steps">
+          <article><span className="store-step-num">1</span><Wallet size={26}/><strong>عبّي رصيدك</strong><p>سجّل دخولك واطلب تعبئة رصيد حسابك بطرق الدفع المحلية المتاحة داخل حسابك.</p></article>
+          <article><span className="store-step-num">2</span><Gamepad2 size={26}/><strong>اختر وحط الـ ID</strong><p>اختر اللعبة أو التطبيق والباقة، وأدخل معرّف حسابك بدقة قبل تأكيد الطلب.</p></article>
+          <article><span className="store-step-num">3</span><BadgeCheck size={26}/><strong>استلم وتابع طلبك</strong><p>يُخصم المبلغ من رصيدك، وتقدر تتابع حالة طلبك من قسم تتبّع الطلبات.</p></article>
+        </div>
+      </section>
+
+      <section className="store-section store-faq" id="faq" aria-label="أسئلة شائعة">
+        <div className="store-section-head">
+          <div>
+            <span className="legacy-kicker">قبل ما تشحن</span>
+            <h2>أسئلة شائعة</h2>
+          </div>
+        </div>
+        <div className="store-faq-list">
+          <details>
+            <summary>كيف بعبّي رصيد حسابي؟</summary>
+            <p>سجّل دخولك ثم افتح حسابك واطلب تعبئة الرصيد. بتظهر لك طريقة الدفع المحلية المتاحة وتعليماتها داخل الحساب، وبعد إرسال الطلب يتم اعتماده وإضافة الرصيد.</p>
+          </details>
+          <details>
+            <summary>شو بحتاج حتى أشحن لعبة أو تطبيق؟</summary>
+            <p>بتحتاج حسابًا بالمتجر ورصيدًا كافيًا ومعرّف الحساب (الـ ID) الصحيح للعبة أو التطبيق. تأكد من الـ ID قبل التأكيد، لأن الشحن بيروح للمعرّف اللي بتدخله.</p>
+          </details>
+          <details>
+            <summary>كيف بتابع حالة طلبي؟</summary>
+            <p>من قسم «تتبّع الطلبات» بعد تسجيل الدخول بتقدر تشوف طلباتك وحالة كل طلب. وإذا احتجت مساعدة، تواصل معنا عبر زر الدعم أو واتساب.</p>
+          </details>
+          <details>
+            <summary>غلطت بالـ ID أو صار معي مشكلة بالطلب، شو أعمل؟</summary>
+            <p>تواصل مع الدعم بأسرع وقت واذكر رقم الطلب والمعرّف اللي أدخلته، ومنراجع الحالة معك. لا تعيد إرسال الطلب نفسه قبل ما تتواصل معنا حتى ما يتكرر الخصم.</p>
+          </details>
+        </div>
       </section>
 
       <nav className="pearl-bottom-nav" aria-label="التنقل السفلي">
@@ -1143,9 +1317,17 @@ export default function Home() {
         @media(max-width:480px){.raseed-assistant-root{right:12px;bottom:88px;left:auto;top:auto}.raseed-assistant-panel{right:0;left:auto;bottom:58px;top:auto;width:min(365px,calc(100vw - 24px));height:min(520px,calc(100dvh - 170px))}.raseed-assistant-launcher{width:50px;height:50px;padding:0;justify-content:center;border-radius:50%;background:linear-gradient(135deg,#d83cff,#7516eb);color:#fff;box-shadow:0 8px 25px #8c24ff77}.raseed-assistant-launcher span{display:none}}
       `}</style>
 
-      <footer className="legacy-footer">
-        <strong>رصيد</strong>
-        <span>كل احتياجاتك الرقمية والتقنية في مكان واحد</span>
+      <footer className="legacy-footer store-footer">
+        <div className="store-footer-brand">
+          <strong>رصيد</strong>
+          <span>متجرك الرقمي لشحن الألعاب والتطبيقات والبطاقات.</span>
+        </div>
+        <nav className="store-footer-links" aria-label="روابط المتجر">
+          <button type="button" onClick={() => document.getElementById("catalog")?.scrollIntoView({behavior:"smooth"})}>المنتجات</button>
+          <button type="button" onClick={() => document.getElementById("how-it-works")?.scrollIntoView({behavior:"smooth"})}>كيف بيشتغل الشحن؟</button>
+          <button type="button" onClick={() => document.getElementById("faq")?.scrollIntoView({behavior:"smooth"})}>أسئلة شائعة</button>
+          <a href="https://wa.me/994408440648" target="_blank" rel="noreferrer">الدعم عبر واتساب</a>
+        </nav>
         <small>تواصل: <a href="tel:+994408440648">+994408440648</a> · © {new Date().getFullYear()} رصيد</small>
       </footer>
     </div>
