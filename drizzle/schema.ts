@@ -45,6 +45,8 @@ export const customerAccounts = mysqlTable("customer_accounts", {
   takaId: varchar("takaId", { length: 120 }),
   bigoId: varchar("bigoId", { length: 120 }),
   balanceCents: int("balanceCents").default(0).notNull(),
+  // Reseller discount percent (0-50), set by owner; 0 = normal prices.
+  discountPercent: int("discountPercent").default(0).notNull(),
   referralCode: varchar("referralCode", { length: 24 }).unique(),
   referredByCustomerId: int("referredByCustomerId"),
   lifetimeTopupCents: int("lifetimeTopupCents").default(0).notNull(),
@@ -118,6 +120,10 @@ export const orders = mysqlTable("orders", {
   orderNumber: varchar("orderNumber", { length: 32 }).notNull().unique(),
   items: text("items").notNull(),
   total: int("total").notNull(),
+  // Reseller-discount snapshot at order time (owner margin visibility).
+  originalTotalCents: int("originalTotalCents"),
+  discountPercent: int("discountPercent").default(0).notNull(),
+  discountCents: int("discountCents").default(0).notNull(),
   customerName: varchar("customerName", { length: 160 }).notNull(),
   phone: varchar("phone", { length: 40 }).notNull(),
   playerId: varchar("playerId", { length: 120 }),

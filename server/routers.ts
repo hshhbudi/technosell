@@ -94,7 +94,9 @@ import {
   generateResellerApiKey,
   listResellerApiKeys,
   revokeResellerApiKey,
+  setResellerDiscount,
 } from "./resellerApi";
+import { applyDiscount, MAX_DISCOUNT_PERCENT } from "@shared/discount";
 
 const CUSTOMER_COOKIE = "technosell_customer";
 const DEVELOPMENT_CUSTOMER_SECRET = randomBytes(32);
@@ -172,6 +174,7 @@ const customerSafe = (
     takaId: customer.takaId,
     bigoId: customer.bigoId,
     balanceCents: customer.balanceCents,
+    discountPercent: customer.discountPercent ?? 0,
     referralCode: customer.referralCode,
     lifetimeTopupCents: customer.lifetimeTopupCents,
   };
@@ -729,6 +732,11 @@ ${input.storeContext}`,
           });
         }
 
+        // Reseller discount (owner-set on the account), server-side.
+        const originalTotalCents = totalCents;
+        const resellerPriced = applyDiscount(totalCents, customer.discountPercent);
+        totalCents = resellerPriced.finalCents;
+
         const wheelReward = input.wheelSpinId
           ? await getUsableWheelReward(customer.id, input.wheelSpinId, product.storeSection || product.category || "")
           : null;
@@ -767,10 +775,16 @@ ${input.storeContext}`,
                 quantity,
                 ...(isAppProduct ? { points: quantity } : {}),
                 price: totalCents,
+                originalPrice: originalTotalCents,
+                discountPercent: resellerPriced.discountPercent,
+                discountCents: originalTotalCents - totalCents,
                 digital: true,
               },
             ]),
             total: totalCents,
+            originalTotalCents,
+            discountPercent: resellerPriced.discountPercent,
+            discountCents: originalTotalCents - totalCents,
             customerName: customer.displayName,
             phone: customer.phone || "غير مضاف",
             paymentMethod: "other",
@@ -1173,6 +1187,12 @@ customers: router({
       await addCustomerBalance(input.customerId, input.amountCents);
       return { success: true };
     }),
+  setDiscount: adminProcedure
+    .input(z.object({
+      customerId: z.number().int().positive(),
+      discountPercent: z.number().int().min(0).max(MAX_DISCOUNT_PERCENT),
+    }))
+    .mutation(async ({ input }) => setResellerDiscount(input.customerId, input.discountPercent)),
   adjustBalance: adminProcedure
     .input(z.object({
       customerId: z.number().int().positive(),

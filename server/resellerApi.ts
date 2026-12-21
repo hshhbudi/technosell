@@ -19,7 +19,8 @@ import {
   appPointsTotalCents,
   appPointsValue,
 } from "@shared/points";
-import { getDb, updateSupplierOrder } from "./db";
+import { applyDiscount, isValidDiscountPercent, normalizeDiscountPercent } from "@shared/discount";
+import { getDb, setCustomerDiscountPercent, updateSupplierOrder } from "./db";
 import { dispatchFast4TopOrder } from "./fast4topWorker";
 
 /**
@@ -155,7 +156,11 @@ export interface PlaceOrderInput {
   customer: CustomerAccount;
   product: SupplierProduct;
   quantity: number;
+  /** Final charged amount after the reseller discount. */
   totalCents: number;
+  originalTotalCents: number;
+  discountPercent: number;
+  discountCents: number;
   isAppProduct: boolean;
   targetId?: string;
   idempotencyKey?: string;
@@ -192,15 +197,19 @@ export async function authenticateApiKey(
   return { key, customer };
 }
 
-export function publicProduct(p: SupplierProduct) {
+export function publicProduct(p: SupplierProduct, discountPercent = 0) {
   const isAppProduct = p.storeSection === APP_STORE_SECTION;
+  const priced = applyDiscount(p.sellingPriceCents, discountPercent);
   return {
     id: p.id,
     name: p.name,
     category: p.category,
     subcategory: p.subcategory,
     section: p.storeSection,
-    priceCents: p.sellingPriceCents,
+    // priceCents is what this reseller actually pays (after discount).
+    priceCents: priced.finalCents,
+    originalPriceCents: priced.originalCents,
+    discountPercent: priced.discountPercent,
     currency: "USD",
     quantity: Number(p.quantity ?? 1),
     quantityValues: p.quantityValues ?? null,
@@ -220,6 +229,9 @@ export function publicOrder(o: Order, balanceCents?: number) {
     paymentStatus: o.paymentStatus,
     supplierStatus: o.supplierStatus,
     totalCents: o.total,
+    originalTotalCents: o.originalTotalCents ?? o.total,
+    discountPercent: o.discountPercent ?? 0,
+    discountCents: o.discountCents ?? 0,
     currency: "USD",
     items,
     playerId: o.playerId,
@@ -266,7 +278,9 @@ export async function placeResellerOrder(
     throw err.badRequest("رقم المنتج لدى المورد غير صالح", "Invalid supplier product id");
   }
 
-  const { quantity, totalCents, isAppProduct } = priceSupplierOrder(product, quantityInput);
+  const { quantity, totalCents: originalTotalCents, isAppProduct } = priceSupplierOrder(product, quantityInput);
+  // Reseller discount from the account (owner-set); server-side only.
+  const priced = applyDiscount(originalTotalCents, auth.customer.discountPercent);
   const requestHash = requestHashOf({ productId, targetId: targetId ?? null, quantity });
 
   const result = await store.placeOrder({
@@ -274,7 +288,10 @@ export async function placeResellerOrder(
     customer: auth.customer,
     product,
     quantity,
-    totalCents,
+    totalCents: priced.finalCents,
+    originalTotalCents: priced.originalCents,
+    discountPercent: priced.discountPercent,
+    discountCents: priced.discountCents,
     isAppProduct,
     targetId,
     idempotencyKey,
@@ -382,11 +399,17 @@ export const dbResellerStore: ResellerStore = {
               quantity: input.quantity,
               ...(input.isAppProduct ? { points: input.quantity } : {}),
               price: input.totalCents,
+              originalPrice: input.originalTotalCents,
+              discountPercent: input.discountPercent,
+              discountCents: input.discountCents,
               digital: true,
               viaApi: true,
             },
           ]),
           total: input.totalCents,
+          originalTotalCents: input.originalTotalCents,
+          discountPercent: input.discountPercent,
+          discountCents: input.discountCents,
           customerName: input.customer.displayName,
           phone: input.customer.phone || "غير مضاف",
           playerId: input.targetId || null,
@@ -490,6 +513,7 @@ export async function listResellerApiKeys() {
       customerName: customerAccounts.displayName,
       customerEmail: customerAccounts.email,
       balanceCents: customerAccounts.balanceCents,
+      discountPercent: customerAccounts.discountPercent,
     })
     .from(apiKeys)
     .innerJoin(customerAccounts, eq(apiKeys.customerId, customerAccounts.id))
@@ -504,6 +528,16 @@ export async function revokeResellerApiKey(id: number) {
     .set({ status: "revoked", revokedAt: new Date() })
     .where(and(eq(apiKeys.id, id), eq(apiKeys.status, "active")));
   return Number(result[0].affectedRows ?? 0) > 0;
+}
+
+/** Owner sets a reseller's discount percent (0-50, integer). */
+export async function setResellerDiscount(customerId: number, discountPercent: number) {
+  if (!isValidDiscountPercent(discountPercent)) {
+    throw new Error("نسبة الخصم يجب أن تكون عددًا صحيحًا بين 0 و50");
+  }
+  const customer = await setCustomerDiscountPercent(customerId, discountPercent);
+  if (!customer) throw new Error("العميل غير موجود");
+  return { customerId, discountPercent: normalizeDiscountPercent(customer.discountPercent) };
 }
 
 // ============================ Express router ============================
@@ -551,10 +585,13 @@ export function createResellerApiRouter(store: ResellerStore = dbResellerStore) 
   const getAuth = (req: Request) =>
     (req as Request & { resellerAuth: { key: ApiKey; customer: CustomerAccount } }).resellerAuth;
 
-  router.get("/products", auth, async (_req, res) => {
+  router.get("/products", auth, async (req, res) => {
     try {
+      const { customer } = getAuth(req);
+      const fresh = (await store.getCustomer(customer.id)) ?? customer;
+      const discountPercent = normalizeDiscountPercent(fresh.discountPercent);
       const products = await store.listProducts();
-      res.json({ data: products.map(publicProduct) });
+      res.json({ data: products.map((p) => publicProduct(p, discountPercent)), discountPercent });
     } catch (error) { sendError(res, error); }
   });
 
@@ -567,6 +604,7 @@ export function createResellerApiRouter(store: ResellerStore = dbResellerStore) 
           customerId: fresh.id,
           name: fresh.displayName,
           balanceCents: fresh.balanceCents,
+          discountPercent: normalizeDiscountPercent(fresh.discountPercent),
           currency: "USD",
         },
       });

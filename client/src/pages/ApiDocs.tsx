@@ -50,7 +50,9 @@ curl https://technosell.cncabtan.prod.page/api/v1/products \\
       "name": "3850 UC",
       "category": "شحن ألعاب",
       "section": "الألعاب",
-      "priceCents": 4320,
+      "priceCents": 4104,
+      "originalPriceCents": 4320,
+      "discountPercent": 5,
       "currency": "USD",
       "quantity": 3850,
       "quantityValues": null,
@@ -60,6 +62,17 @@ curl https://technosell.cncabtan.prod.page/api/v1/products \\
   ]
 }
           `)}</pre>
+          <h3>خصم الوكيل</h3>
+          <p>
+            إذا حدّد صاحب المتجر نسبة خصم لحسابك، تظهر أسعارك الخاصة مباشرة:
+            <code dir="ltr"> priceCents</code> هو ما تدفعه فعلًا بعد الخصم،
+            و<code dir="ltr">originalPriceCents</code> سعر المتجر قبل الخصم،
+            و<code dir="ltr">discountPercent</code> نسبتك. الخصم يُطبق تلقائيًا
+            عند إنشاء الطلب ويُحسب في الخادم مع تقريب لأقرب سنت — لا ترسل أي سعر
+            من عندك. نسبتك تظهر أيضًا في رد <code dir="ltr">/balance</code>،
+            وكل طلب يعيد <code dir="ltr">originalTotalCents</code> و
+            <code dir="ltr">discountCents</code> حتى تعرف كم وفّرت.
+          </p>
           <p>
             منتجات قسم التطبيقات تُسعَّر بالنقاط (<code dir="ltr">pricing: "points"</code>) ويظهر
             عدد نقاطها الافتراضي في <code dir="ltr">points</code>. السعر النهائي يُحسب دائمًا في
@@ -74,7 +87,7 @@ curl https://technosell.cncabtan.prod.page/api/v1/balance \\
   -H "Authorization: Bearer rsk_live_xxxxxxxxxxxxxxxx"
           `)}</pre>
           <pre dir="ltr">{code(`
-{ "data": { "customerId": 7, "name": "اسم الوكيل", "balanceCents": 10000, "currency": "USD" } }
+{ "data": { "customerId": 7, "name": "اسم الوكيل", "balanceCents": 10000, "discountPercent": 5, "currency": "USD" } }
           `)}</pre>
         </section>
 
@@ -98,7 +111,10 @@ curl -X POST https://technosell.cncabtan.prod.page/api/v1/orders \\
     "id": 123,
     "orderNumber": "TS-API-...",
     "status": "pending",
-    "totalCents": 4320,
+    "totalCents": 4104,
+    "originalTotalCents": 4320,
+    "discountPercent": 5,
+    "discountCents": 216,
     "currency": "USD",
     "balanceCents": 5680
   },

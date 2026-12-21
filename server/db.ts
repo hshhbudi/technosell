@@ -258,9 +258,27 @@ export async function listCustomerBalances() {
     email: customerAccounts.email,
     phone: customerAccounts.phone,
     balanceCents: customerAccounts.balanceCents,
+    discountPercent: customerAccounts.discountPercent,
     lifetimeTopupCents: customerAccounts.lifetimeTopupCents,
     createdAt: customerAccounts.createdAt,
   }).from(customerAccounts).orderBy(desc(customerAccounts.createdAt));
+}
+
+/** Owner sets a reseller discount percent (validated 0-50 by caller). */
+export async function setCustomerDiscountPercent(customerId: number, discountPercent: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const result = await db.update(customerAccounts)
+    .set({ discountPercent })
+    .where(eq(customerAccounts.id, customerId));
+  if (Number(result[0].affectedRows ?? 0) === 0) {
+    // MySQL reports 0 affected rows when the value is unchanged too;
+    // confirm the customer exists before treating it as missing.
+    const existing = await getCustomerById(customerId);
+    if (!existing) return undefined;
+    return existing;
+  }
+  return getCustomerById(customerId);
 }
 
 export async function createCustomer(input: InsertCustomerAccount) {

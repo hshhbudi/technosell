@@ -41,6 +41,7 @@ import {
   formatPointPrice,
   formatPoints,
 } from "@shared/points";
+import { applyDiscount, normalizeDiscountPercent } from "@shared/discount";
 
 const CustomerAuth = lazy(() => import("@/components/CustomerAuth"));
 const CustomerOrderTracking = lazy(() => import("@/components/CustomerOrderTracking"));
@@ -68,6 +69,7 @@ type StoreProduct = {
   subcategory: string;
   delivery: "id" | "code";
   price: number;
+  originalPrice?: number;
   stock: number;
   tag?: string;
   description: string;
@@ -271,6 +273,7 @@ export default function Home() {
   const supplierCategoryOverridesQuery = trpc.supplier.publicCategories.useQuery(undefined, { staleTime: 60_000 });
 
   const customerQuery = trpc.customer.me.useQuery();
+  const discountPercent = normalizeDiscountPercent(customerQuery.data?.discountPercent);
   const rewardsQuery = trpc.customer.rewards.useQuery(undefined, { enabled: Boolean(customerQuery.data), staleTime: 15_000 });
   const spinWheel = trpc.customer.spinWheel.useMutation({
     onSuccess: async (result) => {
@@ -382,7 +385,8 @@ export default function Home() {
         ? "code"
         : "id",
 
-    price: p.sellingPriceCents,
+    price: applyDiscount(p.sellingPriceCents, discountPercent).finalCents,
+    originalPrice: p.sellingPriceCents,
     stock: p.available ? 99 : 0,
     quantity: p.quantity ? {
       min: String(p.quantity),
@@ -548,10 +552,10 @@ export default function Home() {
     ? Math.max(1, Number(quantity) || appPointsValue(selectedPricing))
     : 1;
 
-  const computedTotal = selected
+  const computedOriginalTotal = selected
     ? selected.category === "التطبيقات"
       ? selectedPoints === appPointsValue(pointsPricing(selected))
-        ? selected.price
+        ? (selected.originalPrice ?? selected.price)
         : appPointsTotalCents(pointsPricing(selected), selectedPoints)
       : (() => {
           const min = Number(selected.quantity?.min || 1);
@@ -562,10 +566,12 @@ export default function Home() {
 
           return Math.max(
             1,
-            Math.round(selected.price * (q / min))
+            Math.round((selected.originalPrice ?? selected.price) * (q / min))
           );
         })()
     : 0;
+  // خصم الوكيل للعرض فقط؛ الخادم يعيد الحساب من حساب العميل.
+  const computedTotal = applyDiscount(computedOriginalTotal, discountPercent).finalCents;
 
   const showToast = (message: string) => {
     setToast(message);
@@ -706,6 +712,9 @@ export default function Home() {
         <div className="legacy-card-bottom">
           <span className="legacy-card-price">
             <strong>{money(p.price)}</strong>
+            {discountPercent > 0 && p.originalPrice && p.originalPrice > p.price && (
+              <small className="store-discount-was">{money(p.originalPrice)} · خصمك {discountPercent}%</small>
+            )}
           </span>
           {p.supplierDbId ? (
             <button onClick={() => startTopup(p)} disabled={p.stock <= 0}>
@@ -929,7 +938,7 @@ export default function Home() {
                     <ChevronLeft size={18} aria-hidden="true"/>
                   </button>
                   <div className="app-package-strip" aria-label={`باقات ${app.name}`}>
-                    {app.items.map((item, index) => (
+                    {app.items.slice(0, 5).map((item, index) => (
                       <button
                         type="button"
                         key={`${item.id}-${item.name}-${index}`}
@@ -1182,6 +1191,9 @@ export default function Home() {
 
             <div className="legacy-modal-total">
               المجموع: <strong>{money(computedTotal)}</strong>
+              {discountPercent > 0 && computedOriginalTotal > computedTotal && (
+                <small className="store-discount-was"> بدل {money(computedOriginalTotal)} — خصم وكيل {discountPercent}%</small>
+              )}
             </div>
 
             <button

@@ -40,7 +40,7 @@ const product = {
   imageUrl: null,
 } as unknown as SupplierProduct;
 
-function makeStore(balanceCents = 1000) {
+function makeStore(balanceCents = 1000, discountPercent = 0) {
   const rawKey = generateApiKey();
   const key = {
     id: 3,
@@ -55,6 +55,7 @@ function makeStore(balanceCents = 1000) {
     orders: [] as Order[],
     idem: new Map<string, { requestHash: string; order: Order }>(),
     key,
+    lastInput: null as PlaceOrderInput | null,
   };
   const store: ResellerStore = {
     async findKeyByHash(hash) {
@@ -62,11 +63,12 @@ function makeStore(balanceCents = 1000) {
     },
     async touchKey() {},
     async getCustomer(id) {
-      return id === customer.id ? { ...customer, balanceCents: state.balanceCents } : null;
+      return id === customer.id ? { ...customer, balanceCents: state.balanceCents, discountPercent } : null;
     },
     async listProducts() { return [product]; },
     async getProduct(id) { return id === product.id ? product : null; },
     async placeOrder(input: PlaceOrderInput) {
+      state.lastInput = input;
       // Mirrors the DB transaction: idempotency check, conditional
       // deduction and order insert happen as one atomic step.
       if (input.idempotencyKey) {
@@ -196,6 +198,49 @@ describe("reseller order placement", () => {
     ).rejects.toMatchObject({ status: 402, code: "insufficient_balance" });
     expect(state.balanceCents).toBe(100);
     expect(state.orders).toHaveLength(0);
+  });
+
+  it("charges the discounted price and snapshots the discount", async () => {
+    const { store, state, rawKey } = makeStore(10_000, 5);
+    const auth = await authenticateApiKey(store, rawKey);
+    const { order, balanceCents } = await placeResellerOrder(
+      store, auth, { productId: product.id, targetId: "p1" }, "order-key-disc1"
+    );
+    // 4320 at 5% = 4104
+    expect(order.total).toBe(4104);
+    expect(balanceCents).toBe(10_000 - 4104);
+    expect(state.lastInput?.originalTotalCents).toBe(4320);
+    expect(state.lastInput?.discountPercent).toBe(5);
+    expect(state.lastInput?.discountCents).toBe(216);
+  });
+
+  it("0% discount charges the normal price", async () => {
+    const { store, state, rawKey } = makeStore(10_000, 0);
+    const auth = await authenticateApiKey(store, rawKey);
+    const { order } = await placeResellerOrder(
+      store, auth, { productId: product.id, targetId: "p1" }, "order-key-disc2"
+    );
+    expect(order.total).toBe(4320);
+    expect(state.lastInput?.discountCents).toBe(0);
+  });
+
+  it("insufficient balance is judged after discount", async () => {
+    // Balance covers discounted 4104 but not original 4320 -> succeeds.
+    const ok = makeStore(4200, 5);
+    const okAuth = await authenticateApiKey(ok.store, ok.rawKey);
+    const placed = await placeResellerOrder(
+      ok.store, okAuth, { productId: product.id, targetId: "p1" }, "order-key-disc3"
+    );
+    expect(placed.balanceCents).toBe(4200 - 4104);
+
+    // Balance below even the discounted price -> 402, no order.
+    const low = makeStore(4000, 5);
+    const lowAuth = await authenticateApiKey(low.store, low.rawKey);
+    await expect(
+      placeResellerOrder(low.store, lowAuth, { productId: product.id, targetId: "p1" }, "order-key-disc4")
+    ).rejects.toMatchObject({ status: 402, code: "insufficient_balance" });
+    expect(low.state.orders).toHaveLength(0);
+    expect(low.state.balanceCents).toBe(4000);
   });
 
   it("rejects unavailable products", async () => {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Ban, Copy, KeyRound, RefreshCw } from "lucide-react";
+import { Ban, Copy, KeyRound, Percent, RefreshCw } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 
 const money = (cents: number) => `$ ${(cents / 100).toFixed(2)}`;
@@ -12,6 +12,8 @@ export default function AdminResellerApi() {
   const [generatedKey, setGeneratedKey] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [discountCustomerId, setDiscountCustomerId] = useState("");
+  const [discountValue, setDiscountValue] = useState("");
 
   const generate = trpc.admin.resellerApi.generate.useMutation({
     onSuccess: (result) => {
@@ -30,8 +32,25 @@ export default function AdminResellerApi() {
     onError: (e) => setError(e.message),
   });
 
+  const setDiscount = trpc.admin.customers.setDiscount.useMutation({
+    onSuccess: (result) => {
+      setNotice(`تم حفظ خصم ${result.discountPercent}% للوكيل`);
+      setError("");
+      void customersQuery.refetch();
+      void keysQuery.refetch();
+    },
+    onError: (e) => setError(e.message),
+  });
+
   const keys = keysQuery.data ?? [];
   const customers = customersQuery.data ?? [];
+  const discountCustomer = customers.find((c) => String(c.id) === discountCustomerId);
+  const discountNumber = Number(discountValue);
+  const discountValid =
+    discountValue.trim() !== "" &&
+    Number.isInteger(discountNumber) &&
+    discountNumber >= 0 &&
+    discountNumber <= 50;
 
   return (
     <section className="panel admin-api-panel">
@@ -107,6 +126,68 @@ export default function AdminResellerApi() {
         )}
       </div>
 
+      <div className="admin-api-generate admin-api-discount">
+        <h3><Percent size={18} /> خصم الوكيل</h3>
+        <p>نسبة خصم خاصة لكل وكيل (0–50%) تُخصم تلقائيًا من أسعار المتجر في الـAPI وفي الموقع عند تسجيل دخوله. صفر يعني السعر العادي.</p>
+        <div className="admin-api-form">
+          <label>
+            حساب الوكيل
+            <select
+              value={discountCustomerId}
+              onChange={(e) => {
+                setDiscountCustomerId(e.target.value);
+                const c = customers.find((x) => String(x.id) === e.target.value);
+                setDiscountValue(c ? String(c.discountPercent ?? 0) : "");
+              }}
+              aria-label="حساب الوكيل للخصم"
+            >
+              <option value="">اختر العميل...</option>
+              {customers.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.displayName} — {c.email} — الخصم الحالي {c.discountPercent ?? 0}%
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            نسبة الخصم %
+            <input
+              type="number"
+              min={0}
+              max={50}
+              step={1}
+              inputMode="numeric"
+              value={discountValue}
+              onChange={(e) => setDiscountValue(e.target.value)}
+              placeholder="مثال: 5"
+              aria-label="نسبة الخصم بالمئة"
+            />
+          </label>
+          <button
+            className="primary-btn admin-api-generate-btn"
+            type="button"
+            disabled={setDiscount.isPending || !discountCustomerId || !discountValid}
+            onClick={() =>
+              setDiscount.mutate({ customerId: Number(discountCustomerId), discountPercent: discountNumber })
+            }
+          >
+            {setDiscount.isPending
+              ? "جارٍ الحفظ..."
+              : discountCustomer
+                ? `حفظ خصم ${discountValid ? discountNumber : discountCustomer.discountPercent ?? 0}% لـ${discountCustomer.displayName}`
+                : "حفظ الخصم"}
+          </button>
+        </div>
+        {discountCustomer && (
+          <p className="admin-api-discount-current">
+            الخصم الحالي لـ{discountCustomer.displayName}: <b>{discountCustomer.discountPercent ?? 0}%</b>
+            {(discountCustomer.discountPercent ?? 0) > 0
+              ? ` — منتج بـ$10.00 يصير $${(10 * (100 - (discountCustomer.discountPercent ?? 0)) / 100).toFixed(2)}`
+              : " — يدفع أسعار المتجر العادية"}
+          </p>
+        )}
+      </div>
+
       <h3 className="admin-cards-subtitle">المفاتيح</h3>
       {keysQuery.isLoading ? (
         <p className="admin-empty-recent">جارٍ تحميل المفاتيح...</p>
@@ -120,6 +201,7 @@ export default function AdminResellerApi() {
                 <b>{k.name}</b>
                 <small>
                   {k.customerName} · {k.customerEmail} · الرصيد {money(k.balanceCents)}
+                  {(k.discountPercent ?? 0) > 0 ? ` · خصم ${k.discountPercent}%` : ""}
                 </small>
                 <small>
                   أُنشئ {new Date(k.createdAt).toLocaleString("ar-SY")}

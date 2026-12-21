@@ -3496,3 +3496,8 @@ html.raseed-light .card-redeem-head svg{color:#0891b2}
 .api-docs-main section{min-width:0;overflow:hidden}
 .api-docs-main pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
 .admin-shell .admin-api-form label{color:var(--ow-text)!important;opacity:1}
+.admin-shell .admin-api-discount{margin-top:14px}
+.admin-shell .admin-api-discount-current{margin:12px 0 0!important}
+.admin-shell .admin-api-discount-current b{color:var(--ow-gold-text)}
+.store-discount-was{display:block;color:#8a93a6;text-decoration:line-through;font-size:11px;font-weight:700}
+.legacy-modal-total .store-discount-was{display:inline;text-decoration:none}
