@@ -472,6 +472,11 @@ export default function Home() {
       imageUrl: supplierCategoryOverrides.find(item => item.displayName === name || item.sourceName === name)?.imageUrl || items.find(item => item.imageUrl)?.imageUrl || null,
       productCount: items.length,
       minPrice: Math.min(...items.map((item) => item.price).filter((price) => price > 0)),
+      minOriginalPrice: (() => {
+        const cheapest = items.filter((item) => item.price > 0).sort((a, b) => a.price - b.price)[0];
+        return cheapest?.originalPrice ?? cheapest?.price;
+      })(),
+      available: items.some((item) => item.stock > 0),
     })).sort((a, b) => a.name.localeCompare(b.name, "ar"));
   }, [products, active, supplierCategoryOverrides]);
 
@@ -675,7 +680,7 @@ export default function Home() {
 
 
   const renderProductCard = (p: StoreProduct) => (
-    <article className="legacy-card" key={`${p.id}-${p.name}`}>
+    <article className="legacy-card glass-product-card" key={`${p.id}-${p.name}`}>
       <div className={`legacy-card-art ${p.accent}`}>
         {p.tag && <b className="legacy-tag">{p.tag}</b>}
         <span className={`store-stock-badge ${p.stock > 0 ? "in" : "out"}`}>
@@ -708,12 +713,11 @@ export default function Home() {
               نقطة
             </span>
           )}
-        <p>{p.description}</p>
         <div className="legacy-card-bottom">
           <span className="legacy-card-price">
-            <strong>{money(p.price)}</strong>
+            <strong dir="ltr">{money(p.price)}</strong>
             {discountPercent > 0 && p.originalPrice && p.originalPrice > p.price && (
-              <small className="store-discount-was">{money(p.originalPrice)} · خصمك {discountPercent}%</small>
+              <small className="store-discount-was"><s dir="ltr">{money(p.originalPrice)}</s> <span className="store-discount-tag">خصمك {discountPercent}%</span></small>
             )}
           </span>
           {p.supplierDbId ? (
@@ -930,39 +934,25 @@ export default function Home() {
                           fit="contain"
                         />;
                       })()}
+                      <span className={`store-stock-badge ${app.available ? "in" : "out"}`}>{app.available ? "متاح" : "غير متاح"}</span>
                     </div>
                     <div className="app-directory-heading">
                       <strong>{app.name}</strong>
-                      <span>{app.productCount} باقات متاحة{Number.isFinite(app.minPrice) ? ` • ابتداءً من ${money(app.minPrice)}` : ""}</span>
-                    </div>
-                    <ChevronLeft size={18} aria-hidden="true"/>
-                  </button>
-                  <div className="app-package-strip" aria-label={`باقات ${app.name}`}>
-                    {app.items.slice(0, 5).map((item, index) => (
-                      <button
-                        type="button"
-                        key={`${item.id}-${item.name}-${index}`}
-                        className="app-package-mini"
-                        title={item.name}
-                        onClick={() => startTopup(item)}
-                      >
-                        <span className="app-package-art">
-                          <ProductArtwork
-                            name={item.name}
-                            category={item.category}
-                            subcategory={item.subcategory}
-                            imageUrl={item.imageUrl}
-                            externalId={item.externalId}
-                            fit="contain"
-                          />
+                      {Number.isFinite(app.minPrice) && (
+                        <span className="app-directory-price">
+                          <small>ابتداءً من</small>
+                          <b dir="ltr">{money(app.minPrice)}</b>
                         </span>
-                        <small>{item.points != null ? formatPoints(item.points) : `باقة ${index + 1}`}</small>
-                        <small className="app-package-price">{money(item.price)}</small>
-                      </button>
-                    ))}
-                  </div>
+                      )}
+                      {discountPercent > 0 && app.minOriginalPrice && app.minOriginalPrice > app.minPrice && (
+                        <small className="store-discount-was"><s dir="ltr">{money(app.minOriginalPrice)}</s> <span className="store-discount-tag">خصمك {discountPercent}%</span></small>
+                      )}
+                      <span className="glass-card-chip"><Package size={13} aria-hidden="true" /> {app.productCount} باقة</span>
+                    </div>
+                  </button>
                   <button type="button" className="app-directory-action" onClick={() => {setSelectedApp(app.name);setSubcategory("");setQuery("");}}>
-                    باقات التطبيق <ChevronLeft size={15}/>
+                    <span>باقات التطبيق</span>
+                    <span className="glass-card-action-arrow"><ChevronLeft size={16} aria-hidden="true" /></span>
                   </button>
                 </article>
               ))}
@@ -1192,7 +1182,7 @@ export default function Home() {
             <div className="legacy-modal-total">
               المجموع: <strong>{money(computedTotal)}</strong>
               {discountPercent > 0 && computedOriginalTotal > computedTotal && (
-                <small className="store-discount-was"> بدل {money(computedOriginalTotal)} — خصم وكيل {discountPercent}%</small>
+                <small className="store-discount-was"> بدل <s dir="ltr">{money(computedOriginalTotal)}</s> — <span className="store-discount-tag">خصم وكيل {discountPercent}%</span></small>
               )}
             </div>
 
