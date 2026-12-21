@@ -120,6 +120,13 @@
       "when": 1794770000000,
       "tag": "0016_balance_cards",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "5",
+      "when": 1794860000000,
+      "tag": "0017_reseller_api",
+      "breakpoints": true
     }
   ]
 }

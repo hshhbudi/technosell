@@ -9,6 +9,7 @@ import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import { startFast4TopWorker } from "../fast4topWorker";
 import { readStoredMedia } from "../storage";
+import { createResellerApiRouter } from "../resellerApi";
 
 async function startServer() {
   const app = express();
@@ -42,6 +43,8 @@ async function startServer() {
     res.set("Cache-Control", "no-store").type("application/javascript").send(publicPlatformScript());
   });
   registerOAuthRoutes(app);
+  // Reseller REST API (API الوكلاء)
+  app.use("/api/v1", createResellerApiRouter());
   // tRPC API
   app.use(
     "/api/trpc",

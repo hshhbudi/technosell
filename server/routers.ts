@@ -90,6 +90,11 @@ import {
   redeemBalanceCard,
   redeemFailureLimiter,
 } from "./balanceCards";
+import {
+  generateResellerApiKey,
+  listResellerApiKeys,
+  revokeResellerApiKey,
+} from "./resellerApi";
 
 const CUSTOMER_COOKIE = "technosell_customer";
 const DEVELOPMENT_CUSTOMER_SECRET = randomBytes(32);
@@ -1201,6 +1206,23 @@ balanceCards: router({
     .mutation(async ({ input }) => {
       const cancelled = await cancelBalanceCard(input.id);
       if (!cancelled) throw new TRPCError({ code: "BAD_REQUEST", message: "لا يمكن إلغاء هذه البطاقة (ربما استُخدمت أو أُلغيت)" });
+      return { success: true };
+    }),
+}),
+
+resellerApi: router({
+  list: adminProcedure.query(() => listResellerApiKeys()),
+  generate: adminProcedure
+    .input(z.object({
+      customerId: z.number().int().positive(),
+      name: z.string().trim().min(1).max(120),
+    }))
+    .mutation(async ({ input }) => generateResellerApiKey(input)),
+  revoke: adminProcedure
+    .input(z.object({ id: z.number().int().positive() }))
+    .mutation(async ({ input }) => {
+      const revoked = await revokeResellerApiKey(input.id);
+      if (!revoked) throw new TRPCError({ code: "BAD_REQUEST", message: "لا يمكن إلغاء هذا المفتاح (ربما أُلغي مسبقًا)" });
       return { success: true };
     }),
 }),

@@ -279,3 +279,52 @@ export const balanceCards = mysqlTable(
 
 export type BalanceCardBatch = typeof balanceCardBatches.$inferSelect;
 export type BalanceCard = typeof balanceCards.$inferSelect;
+
+/**
+ * Reseller API keys (API الوكلاء).
+ * A key belongs to a customer/reseller account and spends that account's
+ * balance. Only the SHA-256 hash is stored; plaintext is shown once.
+ */
+export const apiKeys = mysqlTable(
+  "api_keys",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    customerId: int("customerId").notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+    keyHash: varchar("keyHash", { length: 64 }).notNull().unique(),
+    last4: varchar("last4", { length: 4 }).notNull(),
+    status: mysqlEnum("status", ["active", "revoked"])
+      .notNull()
+      .default("active"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    lastUsedAt: timestamp("lastUsedAt"),
+    revokedAt: timestamp("revokedAt"),
+  },
+  (table) => ({
+    customerIndex: index("api_keys_customer_idx").on(table.customerId),
+    statusIndex: index("api_keys_status_idx").on(table.status),
+  })
+);
+
+export type ApiKey = typeof apiKeys.$inferSelect;
+
+/** Idempotency records for POST /api/v1/orders (one order per key+key). */
+export const apiIdempotencyKeys = mysqlTable(
+  "api_idempotency_keys",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    apiKeyId: int("apiKeyId").notNull(),
+    idempotencyKey: varchar("idempotencyKey", { length: 128 }).notNull(),
+    requestHash: varchar("requestHash", { length: 64 }).notNull(),
+    orderId: int("orderId").notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (table) => ({
+    keyIdemUnique: uniqueIndex("api_idem_key_unique").on(
+      table.apiKeyId,
+      table.idempotencyKey
+    ),
+  })
+);
+
+export type ApiIdempotencyKey = typeof apiIdempotencyKeys.$inferSelect;
